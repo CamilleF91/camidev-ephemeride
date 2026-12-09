@@ -10,6 +10,9 @@ use InvalidArgumentException;
 /**
  * API du calendrier : mêmes champs pour la lecture et l'édition d'un
  * jour, avec stockage dans un fichier JSON interne.
+ *
+ * @author CamiDev
+ * @since 0.1.0
  */
 final class Ephemeride
 {

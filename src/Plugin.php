@@ -6,6 +6,12 @@ namespace CamiDev\Ephemeride;
 use DateTimeImmutable;
 use DateTimeZone;
 
+/**
+ * Configure le calendrier et rend le widget à l'emplacement choisi.
+ *
+ * @author CamiDev
+ * @since 0.1.0
+ */
 final class Plugin
 {
     public const POSITIONS = [

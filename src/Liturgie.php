@@ -8,6 +8,9 @@ use DateTimeImmutable;
 /**
  * Calcul autonome des dates mobiles et des couleurs liturgiques.
  * Une date peut être passée explicitement pour prévisualiser/tester un jour.
+ *
+ * @author CamiDev
+ * @since 0.1.0
  */
 final class Liturgie
 {

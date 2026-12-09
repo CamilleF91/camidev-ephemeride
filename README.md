@@ -121,5 +121,10 @@ lisible par un intégrateur, `Version::NUMBER` est exposé au code et
 `CHANGELOG.md` note les changements. Utiliser [SemVer](https://semver.org/)
 (`MAJEUR.MINEUR.CORRECTIF`) et des tags Git (`v0.2.0`, etc.). Les
 versions `0.x` restent expérimentales ; passer à `1.0.0` après
-validation sur un site hôte. Aucune publication distante n'est
-configurée ici.
+validation sur un site hôte. Dépôt :
+`https://github.com/CamilleF91/camidev-ephemeride`.
+
+Les docblocks des classes et points d'entrée indiquent `@author CamiDev`
+et `@since` (version d'introduction). `@date` n'est pas un tag PHPDoc
+standard : les dates de publication sont dans `CHANGELOG.md`, et
+l'historique Git conserve les dates des modifications.

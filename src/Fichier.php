@@ -5,6 +5,12 @@ namespace CamiDev\Ephemeride;
 
 use RuntimeException;
 
+/**
+ * Stockage JSON avec écriture sous verrou et remplacement atomique.
+ *
+ * @author CamiDev
+ * @since 0.1.0
+ */
 final class Fichier
 {
     public function __construct(private readonly string $chemin)

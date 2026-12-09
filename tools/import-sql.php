@@ -1,8 +1,13 @@
 <?php
 declare(strict_types=1);
 
-// Import ponctuel d'un export phpMyAdmin de la table ephemeride.
-// Exécution CLI uniquement. Refuse d'écraser un fichier de données rempli.
+/**
+ * Importe une fois un export phpMyAdmin de la table ephemeride
+ * dans le calendrier JSON vide, sans écraser les données existantes.
+ *
+ * @author CamiDev
+ * @since 0.1.0
+ */
 if (PHP_SAPI !== 'cli' || !isset($argv[1])) {
     fwrite(STDERR, "Usage : php tools/import-sql.php chemin/vers/ephemeride.sql\n");
     exit(1);
