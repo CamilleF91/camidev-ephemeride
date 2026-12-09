@@ -1,0 +1,29 @@
+.ephem-widget {
+    --ephem-accent: #347448;
+    box-sizing: border-box;
+    max-width: 34rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid #d9d6ce;
+    border-left: 4px solid var(--ephem-accent);
+    border-radius: .6rem;
+    background: #faf9f6;
+    color: #272b27;
+    font: 1rem/1.5 Georgia, serif;
+}
+.ephem-widget[data-couleur="blanc"] { --ephem-accent: #9e8b54; }
+.ephem-widget[data-couleur="rouge"] { --ephem-accent: #a23434; }
+.ephem-widget[data-couleur="violet"] { --ephem-accent: #714b8b; }
+.ephem-widget[data-couleur="rose"] { --ephem-accent: #b55977; }
+.ephem-widget[data-couleur="noir"] { --ephem-accent: #414141; }
+.ephem-widget p { margin: .25rem 0; }
+.ephem-date { font-weight: bold; text-transform: capitalize; }
+.ephem-saint { font-size: 1.05em; }
+.ephem-couleur { font-size: .84em; }
+.ephem-puce { display: inline-block; width: .7em; height: .7em; border-radius: 50%; vertical-align: middle; background: var(--ephem-accent); }
+.ephem-blanc { background: #f1e5bf; border: 1px solid #9e8b54; }
+.ephem-rouge { background: #a23434; }
+.ephem-vert { background: #347448; }
+.ephem-violet { background: #714b8b; }
+.ephem-rose { background: #b55977; }
+.ephem-noir { background: #414141; }
+.ephem-martyr { color: #a23434; }

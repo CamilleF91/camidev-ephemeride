@@ -1,0 +1,7 @@
+{
+    "enabled": true,
+    "timezone": "Europe/Paris",
+    "display_format": 2,
+    "show_commentaire": true,
+    "position": "header"
+}

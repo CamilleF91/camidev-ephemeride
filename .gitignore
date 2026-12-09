@@ -1,0 +1,4 @@
+data/*.lock
+data/.ephem-*
+.env
+*.log

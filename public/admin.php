@@ -1,0 +1,206 @@
+<?php
+declare(strict_types=1);
+
+use EphemeridePlugin\Ephemeride;
+use EphemeridePlugin\Liturgie;
+use EphemeridePlugin\Version;
+
+/** @var \EphemeridePlugin\Plugin $plugin */
+$plugin = require dirname(__DIR__) . '/bootstrap.php';
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+
+// Si l'hôte dispose déjà d'une authentification, il peut fournir un
+// callable $ephemerideAdminAutorise avant d'inclure ce fichier.
+$autoriseHote = isset($ephemerideAdminAutorise) && is_callable($ephemerideAdminAutorise)
+    && $ephemerideAdminAutorise() === true;
+$hash = getenv('EPHEMERIDE_ADMIN_PASSWORD_HASH') ?: '';
+if (!$autoriseHote && $hash === '') {
+    http_response_code(403);
+    exit('Administration non configurée.');
+}
+if (session_status() === PHP_SESSION_NONE) {
+    session_name('ephemeride_admin');
+    session_start([
+        'cookie_httponly' => true,
+        'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'cookie_samesite' => 'Lax',
+        'use_strict_mode' => true,
+    ]);
+}
+$h = static fn (string $texte): string => Ephemeride::h($texte);
+$csrf = $_SESSION['ephem_csrf'] ??= bin2hex(random_bytes(32));
+$message = '';
+$erreur = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
+        http_response_code(403);
+        exit('Session expirée.');
+    }
+    $action = (string)($_POST['action'] ?? '');
+    if ($action === 'login' && !$autoriseHote) {
+        $bloque = (int)($_SESSION['ephem_bloque'] ?? 0);
+        if ($bloque > time()) {
+            $erreur = 'Trop de tentatives. Réessayez plus tard.';
+        } elseif (password_verify((string)($_POST['password'] ?? ''), $hash)) {
+            session_regenerate_id(true);
+            $_SESSION['ephem_connecte'] = true;
+            unset($_SESSION['ephem_essais'], $_SESSION['ephem_bloque']);
+        } else {
+            $_SESSION['ephem_essais'] = (int)($_SESSION['ephem_essais'] ?? 0) + 1;
+            if ($_SESSION['ephem_essais'] >= 5) {
+                $_SESSION['ephem_bloque'] = time() + 900;
+                $_SESSION['ephem_essais'] = 0;
+            }
+            $erreur = 'Mot de passe incorrect.';
+        }
+    } elseif ($action === 'logout' && !$autoriseHote) {
+        unset($_SESSION['ephem_connecte']);
+        session_regenerate_id(true);
+    } elseif ($autoriseHote || !empty($_SESSION['ephem_connecte'])) {
+        try {
+            if ($action === 'settings') {
+                $plugin->enregistrerParametres([
+                    'enabled' => isset($_POST['enabled']),
+                    'timezone' => (string)($_POST['timezone'] ?? ''),
+                    'display_format' => (int)($_POST['display_format'] ?? 2),
+                    'show_commentaire' => isset($_POST['show_commentaire']),
+                    'position' => (string)($_POST['position'] ?? ''),
+                ]);
+                $message = 'Paramètres enregistrés.';
+            } elseif ($action === 'month') {
+                $moisPost = (int)($_POST['mois'] ?? 0);
+                $jours = [];
+                foreach ((array)($_POST['jours'] ?? []) as $jour => $ligne) {
+                    if (!is_array($ligne)) continue;
+                    $jours[(int)$jour] = [
+                        'saint' => (string)($ligne['saint'] ?? ''),
+                        'commentaire' => (string)($ligne['commentaire'] ?? ''),
+                        'est_fete' => isset($ligne['est_fete']),
+                        'est_sainte' => isset($ligne['est_sainte']),
+                        'solennite' => isset($ligne['solennite']),
+                        'couleur' => (string)($ligne['couleur'] ?? ''),
+                        'est_martyr' => isset($ligne['est_martyr']),
+                    ];
+                }
+                Ephemeride::updateMois($moisPost, $jours);
+                $message = 'Mois enregistré.';
+            }
+        } catch (Throwable $e) {
+            error_log('Ephemeride admin : ' . $e->getMessage());
+            $erreur = 'Enregistrement impossible. Vérifiez les données et les droits du dossier data/.';
+        }
+    }
+}
+$connecte = $autoriseHote || !empty($_SESSION['ephem_connecte']);
+$mois = (int)($_GET['mois'] ?? ($_POST['mois'] ?? date('n')));
+if ($mois < 1 || $mois > 12) $mois = (int)date('n');
+$nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+?><!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Éphéméride — administration</title>
+    <style>
+        body { font: 1rem/1.5 system-ui, sans-serif; color: #242a2b; background: #f5f3ef; margin: 0; }
+        main { max-width: 82rem; margin: 2rem auto; padding: 1rem; }
+        h1 { font-family: Georgia, serif; } h2 { margin-top: 2rem; }
+        form { background: #fff; padding: 1rem; border: 1px solid #ddd; border-radius: .5rem; }
+        input, select, button { font: inherit; } input[type="text"] { width: 100%; box-sizing: border-box; }
+        button { cursor: pointer; padding: .4rem .8rem; }
+        label { cursor: pointer; } .ligne { display: flex; gap: 1rem; flex-wrap: wrap; margin: .6rem 0; }
+        .tableau { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 60rem; }
+        th, td { padding: .45rem; border-bottom: 1px solid #ddd; text-align: left; }
+        td:nth-child(n+4) { text-align: center; } th { white-space: nowrap; }
+        .navigation a { display: inline-block; margin: .2rem .4rem; }
+        .message { padding: .6rem; background: #e4f4e6; } .erreur { padding: .6rem; background: #fce5e4; }
+    </style>
+</head>
+<body><main>
+    <h1>Éphéméride <small>v<?= $h(Version::NUMBER) ?></small></h1>
+    <?php if ($message !== ''): ?><p class="message"><?= $h($message) ?></p><?php endif; ?>
+    <?php if ($erreur !== ''): ?><p class="erreur"><?= $h($erreur) ?></p><?php endif; ?>
+    <?php if (!$connecte): ?>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+            <input type="hidden" name="action" value="login">
+            <label>Mot de passe <input type="password" name="password" required autocomplete="current-password"></label>
+            <button type="submit">Se connecter</button>
+        </form>
+    <?php else: ?>
+        <?php if (!$autoriseHote): ?>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit">Se déconnecter</button>
+            </form>
+        <?php endif; ?>
+        <?php $p = $plugin->parametres(); ?>
+        <h2>Paramètres</h2>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+            <input type="hidden" name="action" value="settings">
+            <div class="ligne">
+                <label><input type="checkbox" name="enabled" <?= $p['enabled'] ? 'checked' : '' ?>> Activer l'affichage</label>
+                <label><input type="checkbox" name="show_commentaire" <?= $p['show_commentaire'] ? 'checked' : '' ?>> Afficher les commentaires de fête</label>
+            </div>
+            <div class="ligne">
+                <label>Fuseau horaire <input type="text" name="timezone" value="<?= $h((string)$p['timezone']) ?>" required></label>
+                <label>Emplacement
+                    <select name="position">
+                        <?php foreach (\EphemeridePlugin\Plugin::POSITIONS as $val => $libelle): ?>
+                            <option value="<?= $val ?>" <?= $p['position'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Format du commentaire
+                    <select name="display_format">
+                        <?php foreach ([0 => 'Masqué', 1 => 'À la ligne', 2 => 'Séparé du saint'] as $val => $libelle): ?>
+                            <option value="<?= $val ?>" <?= (int)$p['display_format'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            </div>
+            <button type="submit">Enregistrer les paramètres</button>
+        </form>
+        <h2>Calendrier — <?= $h($nomsMois[$mois]) ?></h2>
+        <nav class="navigation" aria-label="Choisir un mois">
+            <?php foreach ($nomsMois as $n => $libelle): ?><a href="?mois=<?= $n ?>"><?= $h($libelle) ?></a><?php endforeach; ?>
+        </nav>
+        <?php $parJour = [];
+        foreach (Ephemeride::mois($mois) as $r) $parJour[(int)$r['jour']] = $r; ?>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+            <input type="hidden" name="action" value="month">
+            <input type="hidden" name="mois" value="<?= $mois ?>">
+            <div class="tableau"><table>
+                <thead><tr><th>Jour</th><th>Saint / solennité</th><th>Commentaire / fête</th><th>Fête</th><th>Sainte</th><th>Solennité</th><th>Martyr</th><th>Couleur</th></tr></thead>
+                <tbody>
+                <?php for ($jour = 1; $jour <= cal_days_in_month(CAL_GREGORIAN, $mois, 2024); $jour++):
+                    $r = $parJour[$jour] ?? []; ?>
+                    <tr>
+                        <td><?= $jour ?></td>
+                        <td><input type="text" name="jours[<?= $jour ?>][saint]" value="<?= $h((string)($r['saint'] ?? '')) ?>"></td>
+                        <td><input type="text" name="jours[<?= $jour ?>][commentaire]" value="<?= $h((string)($r['commentaire'] ?? '')) ?>"></td>
+                        <?php foreach (['est_fete', 'est_sainte', 'solennite', 'est_martyr'] as $champ): ?>
+                            <td><input type="checkbox" name="jours[<?= $jour ?>][<?= $champ ?>]" <?= !empty($r[$champ]) ? 'checked' : '' ?>></td>
+                        <?php endforeach; ?>
+                        <td><select name="jours[<?= $jour ?>][couleur]">
+                            <option value="">Auto</option>
+                            <?php foreach (Liturgie::COULEURS as $couleur): ?>
+                                <option value="<?= $couleur ?>" <?= ($r['couleur'] ?? null) === $couleur ? 'selected' : '' ?>><?= ucfirst($couleur) ?></option>
+                            <?php endforeach; ?>
+                        </select></td>
+                    </tr>
+                <?php endfor; ?>
+                </tbody>
+            </table></div>
+            <p><button type="submit">Enregistrer le mois</button></p>
+        </form>
+    <?php endif; ?>
+</main></body></html>

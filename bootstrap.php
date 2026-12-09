@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/src/Version.php';
+require_once __DIR__ . '/src/Fichier.php';
+require_once __DIR__ . '/src/Ephemeride.php';
+require_once __DIR__ . '/src/Liturgie.php';
+require_once __DIR__ . '/src/Plugin.php';
+
+return new \EphemeridePlugin\Plugin();

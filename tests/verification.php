@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+use EphemeridePlugin\Ephemeride;
+use EphemeridePlugin\Liturgie;
+use EphemeridePlugin\Plugin;
+use EphemeridePlugin\Version;
+
+require dirname(__DIR__) . '/bootstrap.php';
+
+function verifier(bool $condition, string $message): void
+{
+    if (!$condition) throw new RuntimeException($message);
+}
+
+$racine = dirname(__DIR__);
+$donnees = Ephemeride::tous();
+verifier(count($donnees) === 365, 'Import : 365 jours attendus.');
+verifier(trim((string)file_get_contents($racine . '/VERSION')) === Version::NUMBER, 'Versions non synchronisées.');
+verifier(Ephemeride::duJour(1, 1)['saint'] === "Jour de l'An", 'Import apostrophe.');
+verifier(Ephemeride::duJour(2, 30) === null, 'Date invalide.');
+
+$p = new Plugin();
+$noel = new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris'));
+$html = $p->afficher($noel);
+verifier(str_contains($html, 'Noël'), 'Fête fixe manquante.');
+verifier(str_contains($html, 'data-couleur="blanc"'), 'Couleur éditoriale ou liturgique manquante.');
+
+$paques = new DateTimeImmutable('2027-03-28', new DateTimeZone('Europe/Paris'));
+verifier(Liturgie::couleurDuJour(null, $paques) === 'blanc', 'Pâques blanc.');
+$vendredi = $paques->modify('-2 days');
+verifier(Liturgie::couleurDuJour(null, $vendredi) === 'rouge', 'Vendredi saint rouge.');
+verifier(Liturgie::couleurDuJour(['couleur' => 'noir'], $paques) === 'noir', 'Saisie manuelle prioritaire.');
+verifier(Liturgie::couleurDuJour(['est_martyr' => 1, 'couleur' => null], $paques->modify('+90 days')) === 'rouge', 'Martyr rouge.');
+
+// Environnement isolé : aucune modification des données livrées.
+$dossier = __DIR__ . '/.temp-verification';
+if (!mkdir($dossier)) throw new RuntimeException('Création du dossier de test impossible.');
+try {
+    $test = new Plugin($dossier);
+    Ephemeride::updateJour(1, 2, "Ste Zoé, St Jean", '<script>alert(1)</script>', 1, 0, 0, null, 1);
+    verifier(count(Ephemeride::mois(1)) === 1, 'Écriture du jour.');
+    $janvier = new DateTimeImmutable('2027-01-02', new DateTimeZone('Europe/Paris'));
+    $html = $test->afficher($janvier);
+    verifier(str_contains($html, 'Sainte Zoé et Saint Jean'), 'Préfixes multi-saints.');
+    verifier(str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt;'), 'Échappement du commentaire.');
+    verifier(!str_contains($html, '<script>'), 'Injection HTML.');
+    $test->enregistrerParametres(['enabled' => false, 'timezone' => 'Europe/Paris', 'display_format' => 2]);
+    verifier($test->afficher($janvier) === '', 'Désactivation du widget.');
+    $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 1, 'show_commentaire' => true]);
+    verifier(str_contains($test->afficher($janvier), 'ephem-commentaire'), 'Commentaire à la ligne.');
+    verifier($test->afficherPour('sidebar', $janvier) === '', 'Position par défaut : en-tête.');
+    $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 1,
+        'show_commentaire' => true, 'position' => 'sidebar']);
+    verifier($test->afficherPour('header', $janvier) === '', 'En-tête masqué après déplacement.');
+    verifier($test->afficherPour('sidebar', $janvier) !== '', 'Affichage en barre latérale.');
+    $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 0, 'show_commentaire' => true]);
+    verifier(!str_contains($test->afficher($janvier), 'alert(1)'), 'Commentaire masqué.');
+    try {
+        Ephemeride::updateMois(13, [1 => []]);
+        throw new RuntimeException('Mois invalide accepté.');
+    } catch (InvalidArgumentException $e) {
+        // Attendu : aucune écriture partielle.
+    }
+    verifier(count(Ephemeride::tous()) === 1, 'Écriture partielle malgré l’erreur.');
+    $aujourdhui = Ephemeride::aujourdHui();
+    Ephemeride::updateJour((int)$aujourdhui->format('n'), (int)$aujourdhui->format('j'),
+        'Ste Brigitte, St Ignace', '<b>fête</b>', 1);
+    verifier(str_contains(Ephemeride::saintDuJour(2), 'Sainte Brigitte et Saint Ignace'), 'API saintDuJour : multi-saints.');
+    verifier(str_contains(Ephemeride::saintDuJour(2), '&lt;b&gt;fête&lt;/b&gt;'), 'API saintDuJour : échappement.');
+} finally {
+    foreach (['jours.json', 'jours.json.lock', 'parametres.json', 'parametres.json.lock'] as $nom) {
+        if (is_file($dossier . '/' . $nom)) unlink($dossier . '/' . $nom);
+    }
+    rmdir($dossier);
+}
+echo "Vérification OK : import, calendrier, couleurs, écriture, échappement, paramètres.\n";
