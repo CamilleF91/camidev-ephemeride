@@ -1,8 +1,9 @@
-# Éphéméride Plugin
+# CamiDev Éphéméride
 
-Plugin PHP autonome pour afficher l'éphéméride du jour. Aucune
-base SQL ni framework requis. Version actuelle : **0.1.0** (voir `VERSION`,
+Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune
+base SQL ni framework requis. Version actuelle : **0.2.0** (voir `VERSION`,
 `src/Version.php`, `CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
+Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
 
 ## Prérequis et fichiers
 
@@ -21,7 +22,7 @@ base SQL ni framework requis. Version actuelle : **0.1.0** (voir `VERSION`,
 ## Intégration à un site PHP
 
 Placer le plugin où le PHP du site peut y accéder. Dans le `head` du
-gabarit, lier `public/ephemeride.css` à l'URL sous laquelle ce fichier
+gabarit, lier `public/camidev-ephemeride.css` à l'URL sous laquelle ce fichier
 statique est servi. Initialiser le plugin une fois par requête :
 
 ```php
@@ -50,9 +51,9 @@ sans point d'intégration.
 La sortie affiche date française, saint, fête fixe ou mobile si présente
 et couleur calculée (priorité : couleur éditoriale > fête
 mobile > martyr > couleur du temps). Le commentaire est échappé comme
-texte ; le balisage CSS est préfixé `ephem-`. L'API métier est disponible
-dans `EphemeridePlugin\Ephemeride` (`duJour`, `mois`, `tous`, `updateJour`,
-`updateMois`, `saintDuJour`) et `EphemeridePlugin\Liturgie`
+texte ; le balisage CSS est préfixé `camidev-ephem-`. L'API métier est disponible
+dans `CamiDev\Ephemeride\Ephemeride` (`duJour`, `mois`, `tous`, `updateJour`,
+`updateMois`, `saintDuJour`) et `CamiDev\Ephemeride\Liturgie`
 (`couleurDuJour`, `couleurTemps`, `feteDuJour`).
 
 Pour afficher une date précise (test ou prévisualisation) :
@@ -65,7 +66,7 @@ echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone(
 
 L'interface indépendante est `public/admin.php`. Elle est **désactivée
 par défaut** : avant de l'exposer, définir une variable d'environnement
-`EPHEMERIDE_ADMIN_PASSWORD_HASH` contenant un hash créé avec
+`CAMIDEV_EPHEMERIDE_ADMIN_PASSWORD_HASH` contenant un hash créé avec
 `password_hash()` (jamais le mot de passe en clair). Par exemple :
 
 ```sh
@@ -81,7 +82,7 @@ Elle ne crée aucun compte et n'envoie aucun secret par e-mail.
 
 Si le site a déjà un contrôle d'accès **personnel/admin**, il peut
 inclure `public/admin.php` depuis une route protégée en définissant
-auparavant `$ephemerideAdminAutorise` comme callable retournant `true`
+auparavant `$camidevEphemerideAdminAutorise` comme callable retournant `true`
 uniquement pour un administrateur authentifié. Protéger aussi l'URL
 directe de `public/admin.php` : sinon elle reste accessible hors route
 si la variable d'environnement du mot de passe est définie.
@@ -118,7 +119,7 @@ ou retirer ces mentions figées via l'administration si nécessaire.
 Le dossier est un dépôt Git local séparé ; `VERSION` est le numéro
 lisible par un intégrateur, `Version::NUMBER` est exposé au code et
 `CHANGELOG.md` note les changements. Utiliser [SemVer](https://semver.org/)
-(`MAJEUR.MINEUR.CORRECTIF`) et des tags Git (`v0.1.0`, etc.). Les
+(`MAJEUR.MINEUR.CORRECTIF`) et des tags Git (`v0.2.0`, etc.). Les
 versions `0.x` restent expérimentales ; passer à `1.0.0` après
 validation sur un site hôte. Aucune publication distante n'est
 configurée ici.

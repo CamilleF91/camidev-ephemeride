@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-use EphemeridePlugin\Ephemeride;
-use EphemeridePlugin\Liturgie;
-use EphemeridePlugin\Plugin;
-use EphemeridePlugin\Version;
+use CamiDev\Ephemeride\Ephemeride;
+use CamiDev\Ephemeride\Liturgie;
+use CamiDev\Ephemeride\Plugin;
+use CamiDev\Ephemeride\Version;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -17,6 +17,7 @@ $racine = dirname(__DIR__);
 $donnees = Ephemeride::tous();
 verifier(count($donnees) === 365, 'Import : 365 jours attendus.');
 verifier(trim((string)file_get_contents($racine . '/VERSION')) === Version::NUMBER, 'Versions non synchronisées.');
+verifier(is_file($racine . '/public/camidev-ephemeride.css'), 'Feuille de style CamiDev absente.');
 verifier(Ephemeride::duJour(1, 1)['saint'] === "Jour de l'An", 'Import apostrophe.');
 verifier(Ephemeride::duJour(2, 30) === null, 'Date invalide.');
 
@@ -25,6 +26,7 @@ $noel = new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris'));
 $html = $p->afficher($noel);
 verifier(str_contains($html, 'Noël'), 'Fête fixe manquante.');
 verifier(str_contains($html, 'data-couleur="blanc"'), 'Couleur éditoriale ou liturgique manquante.');
+verifier(str_contains($html, 'CamiDev Éphéméride'), 'Marque absente du widget.');
 
 $paques = new DateTimeImmutable('2027-03-28', new DateTimeZone('Europe/Paris'));
 verifier(Liturgie::couleurDuJour(null, $paques) === 'blanc', 'Pâques blanc.');
@@ -48,7 +50,7 @@ try {
     $test->enregistrerParametres(['enabled' => false, 'timezone' => 'Europe/Paris', 'display_format' => 2]);
     verifier($test->afficher($janvier) === '', 'Désactivation du widget.');
     $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 1, 'show_commentaire' => true]);
-    verifier(str_contains($test->afficher($janvier), 'ephem-commentaire'), 'Commentaire à la ligne.');
+    verifier(str_contains($test->afficher($janvier), 'camidev-ephem-commentaire'), 'Commentaire à la ligne.');
     verifier($test->afficherPour('sidebar', $janvier) === '', 'Position par défaut : en-tête.');
     $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 1,
         'show_commentaire' => true, 'position' => 'sidebar']);

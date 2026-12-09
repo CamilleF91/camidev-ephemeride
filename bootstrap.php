@@ -7,4 +7,4 @@ require_once __DIR__ . '/src/Ephemeride.php';
 require_once __DIR__ . '/src/Liturgie.php';
 require_once __DIR__ . '/src/Plugin.php';
 
-return new \EphemeridePlugin\Plugin();
+return new \CamiDev\Ephemeride\Plugin();

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace EphemeridePlugin;
+namespace CamiDev\Ephemeride;
 
 use DateTimeImmutable;
 

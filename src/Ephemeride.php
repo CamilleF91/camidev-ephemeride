@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace EphemeridePlugin;
+namespace CamiDev\Ephemeride;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -140,10 +140,10 @@ final class Ephemeride
     {
         $prefixe = !empty($e['solennite']) ? '' : (!empty($e['est_sainte']) ? 'Sainte ' : 'Saint ');
         $saint = '<b>' . self::h(self::saintsFormates((string)$e['saint'], $prefixe)) . '</b>';
-        if (!empty($e['est_martyr'])) $saint .= '&nbsp;<span class="ephem-martyr" title="martyr">&#8224;</span>';
+        if (!empty($e['est_martyr'])) $saint .= '&nbsp;<span class="camidev-ephem-martyr" title="martyr">&#8224;</span>';
         $couleur = Liturgie::couleurDuJour($e, $date);
         if ($couleur !== Liturgie::couleurTemps($date)) {
-            $saint .= '&nbsp;<span class="ephem-puce ephem-' . self::h($couleur) . '" title="Couleur liturgique : ' . self::h($couleur) . '"></span>';
+            $saint .= '&nbsp;<span class="camidev-ephem-puce camidev-ephem-' . self::h($couleur) . '" title="Couleur liturgique : ' . self::h($couleur) . '"></span>';
         }
         return $saint;
     }

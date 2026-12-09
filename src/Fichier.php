@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace EphemeridePlugin;
+namespace CamiDev\Ephemeride;
 
 use RuntimeException;
 
@@ -39,7 +39,7 @@ final class Fichier
                 throw new RuntimeException('Les données doivent former un tableau.');
             }
             $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
-            $tmp = tempnam(dirname($this->chemin), '.ephem-');
+            $tmp = tempnam(dirname($this->chemin), '.camidev-ephem-');
             if ($tmp === false) {
                 throw new RuntimeException('Création du fichier temporaire impossible.');
             }

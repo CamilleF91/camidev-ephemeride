@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli' || !isset($argv[1])) {
 }
 require dirname(__DIR__) . '/bootstrap.php';
 
-use EphemeridePlugin\Ephemeride;
+use CamiDev\Ephemeride\Ephemeride;
 
 $fichier = $argv[1];
 $texte = file_get_contents($fichier);

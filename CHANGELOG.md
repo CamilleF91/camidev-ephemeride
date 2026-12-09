@@ -1,5 +1,11 @@
 # Historique
 
+## 0.2.0 - 2026-12-09
+
+- Marque CamiDev Éphéméride dans le widget, l'administration et la documentation.
+- API renommée `CamiDev\Ephemeride`, CSS `camidev-ephem-` et feuille `camidev-ephemeride.css`.
+- Configuration admin renommée `CAMIDEV_EPHEMERIDE_ADMIN_PASSWORD_HASH` ; les anciennes sessions ne sont pas reprises.
+
 ## 0.1.0 - 2026-12-09
 
 - Première version autonome du plugin Éphéméride.

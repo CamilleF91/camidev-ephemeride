@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace EphemeridePlugin;
+namespace CamiDev\Ephemeride;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -75,27 +75,28 @@ final class Plugin
         $formateur = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone());
         $jour = $formateur->format($date);
         if ($jour === false) throw new \RuntimeException('Formatage de la date impossible.');
-        $html = '<section class="ephem-widget" aria-label="Éphéméride" data-couleur="' . Ephemeride::h($couleur) . '">'
-            . '<p class="ephem-date"><time datetime="' . $date->format('Y-m-d') . '">' . Ephemeride::h($jour) . '</time></p>';
+        $html = '<section class="camidev-ephem-widget" aria-label="CamiDev Éphéméride" data-couleur="' . Ephemeride::h($couleur) . '">'
+            . '<p class="camidev-ephem-marque">CamiDev <span>Éphéméride</span></p>'
+            . '<p class="camidev-ephem-date"><time datetime="' . $date->format('Y-m-d') . '">' . Ephemeride::h($jour) . '</time></p>';
         if ($saint !== '') {
             // Formatage multi-saints et martyr conservé dans l'API source.
-            $html .= '<p class="ephem-saint">' . Ephemeride::formaterSaint($e, $date);
+            $html .= '<p class="camidev-ephem-saint">' . Ephemeride::formaterSaint($e, $date);
             if ($commentaire !== '' && (int)$p['display_format'] === 2) {
                 $html .= '&nbsp;|&nbsp;' . Ephemeride::h($commentaire);
                 $commentaire = '';
             }
             $html .= '</p>';
         } elseif ($commentaire !== '') {
-            $html .= '<p class="ephem-saint">' . Ephemeride::h($commentaire) . '</p>';
+            $html .= '<p class="camidev-ephem-saint">' . Ephemeride::h($commentaire) . '</p>';
             $commentaire = '';
         }
         if ($fete !== null || (!empty($e['solennite']) && $saint !== '')) {
-            $html .= '<p class="ephem-fete">' . Ephemeride::h($fete ?? $saint) . '</p>';
+            $html .= '<p class="camidev-ephem-fete">' . Ephemeride::h($fete ?? $saint) . '</p>';
         }
         if ($commentaire !== '') {
-            $html .= '<p class="ephem-commentaire">' . Ephemeride::h($commentaire) . '</p>';
+            $html .= '<p class="camidev-ephem-commentaire">' . Ephemeride::h($commentaire) . '</p>';
         }
-        $html .= '<p class="ephem-couleur"><span class="ephem-puce ephem-' . Ephemeride::h($couleur)
+        $html .= '<p class="camidev-ephem-couleur"><span class="camidev-ephem-puce camidev-ephem-' . Ephemeride::h($couleur)
             . '"></span> Couleur du jour : ' . Ephemeride::h($couleur) . '</p></section>';
         return $html;
     }

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace EphemeridePlugin;
+namespace CamiDev\Ephemeride;
 
 final class Version
 {
-    public const NUMBER = '0.1.0';
+    public const NUMBER = '0.2.0';
 }
