@@ -5,6 +5,10 @@ base SQL ni framework requis. Version actuelle : **0.2.0** (voir `VERSION`,
 `src/Version.php`, `CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
 Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
 
+## Auteur
+
+Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
+
 ## Prérequis et fichiers
 
 - PHP 8.2+ avec `calendar`, `intl` et `json`, permission d'écriture sur
@@ -124,7 +128,7 @@ versions `0.x` restent expérimentales ; passer à `1.0.0` après
 validation sur un site hôte. Dépôt :
 `https://github.com/CamilleF91/camidev-ephemeride`.
 
-Les docblocks des classes et points d'entrée indiquent `@author CamiDev`
+Les docblocks des classes et points d'entrée indiquent `@author Camille F. (CamiDev)`
 et `@since` (version d'introduction). `@date` n'est pas un tag PHPDoc
 standard : les dates de publication sont dans `CHANGELOG.md`, et
 l'historique Git conserve les dates des modifications.

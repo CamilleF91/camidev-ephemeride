@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Administration indépendante du calendrier et des préférences d'affichage.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 use CamiDev\Ephemeride\Ephemeride;

@@ -6,7 +6,7 @@ namespace CamiDev\Ephemeride;
 /**
  * Numéro de version du plugin, synchronisé avec VERSION et CHANGELOG.md.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 final class Version

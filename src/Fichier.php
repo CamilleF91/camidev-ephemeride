@@ -8,7 +8,7 @@ use RuntimeException;
 /**
  * Stockage JSON avec écriture sous verrou et remplacement atomique.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 final class Fichier

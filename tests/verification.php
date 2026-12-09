@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Vérification autonome de l'import, du rendu et des écritures du plugin.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 use CamiDev\Ephemeride\Ephemeride;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Aperçu public du widget CamiDev Éphéméride.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 /** @var \CamiDev\Ephemeride\Plugin $plugin */

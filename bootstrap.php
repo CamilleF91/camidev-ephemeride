@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Charge les classes du plugin et retourne une instance prête à afficher.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 require_once __DIR__ . '/src/Version.php';

@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Importe une fois un export phpMyAdmin de la table ephemeride
  * dans le calendrier JSON vide, sans écraser les données existantes.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 if (PHP_SAPI !== 'cli' || !isset($argv[1])) {

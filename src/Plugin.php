@@ -9,7 +9,7 @@ use DateTimeZone;
 /**
  * Configure le calendrier et rend le widget à l'emplacement choisi.
  *
- * @author CamiDev
+ * @author Camille F. (CamiDev)
  * @since 0.1.0
  */
 final class Plugin
