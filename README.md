@@ -14,6 +14,10 @@ non un sous-dossier à créer à l'intérieur du dépôt.
 
 Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
 
+## Licence
+
+Distribué sous licence **MIT** : voir `camidev-ephemeride/LICENSE`.
+
 ## Prérequis et fichiers
 
 - PHP 8.2+ avec `calendar`, `intl` et `json`, permission d'écriture sur
@@ -111,7 +115,7 @@ Apache, ce qui est déconseillé.
 (simple aperçu), `camidev-ephemeride/tools/import-sql.php` (import CLI
 inutile avec le calendrier fourni), `camidev-ephemeride/tests/`,
 `camidev-ephemeride/README.md`, `camidev-ephemeride/CHANGELOG.md`,
-`camidev-ephemeride/VERSION`, `camidev-ephemeride/.gitignore` et
+`camidev-ephemeride/LICENSE`, `camidev-ephemeride/VERSION`, `camidev-ephemeride/.gitignore` et
 `camidev-ephemeride/.git/` du dépôt.
 Ces fichiers restent dans le dépôt de développement ;
 `camidev-ephemeride/src/Version.php` est nécessaire, mais
