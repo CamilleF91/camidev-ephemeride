@@ -37,12 +37,15 @@ site/
       bootstrap.php
       data/                        <- jours.json et parametres.json
       src/
+      public/
+        admin.php                  <- administration via une route protégée
   public/                         <- DocumentRoot du site hôte
     assets/
       camidev-ephemeride.css      <- copie de la feuille du plugin
 ```
 
-**À transférer dans `site/plugins/camidev-ephemeride/` pour afficher le widget :**
+**À transférer dans `site/plugins/camidev-ephemeride/` pour afficher et
+administrer le calendrier :**
 
 ```text
 bootstrap.php
@@ -53,6 +56,7 @@ src/Plugin.php
 src/Version.php
 data/jours.json
 data/parametres.json
+public/admin.php
 ```
 
 **À transférer séparément dans les assets publics du site :**
@@ -60,11 +64,14 @@ data/parametres.json
 (ici `site/public/assets/camidev-ephemeride.css`). Le CSS n'est pas
 chargé automatiquement par le plugin.
 
-**Facultatif :** `public/admin.php` si une route admin protégée du site
-doit inclure cette interface ; le placer dans le dossier privé du plugin.
-`data/.htaccess` n'est utile que si le dossier `data/` se retrouve exposé
-par Apache, ce qui est déconseillé. L'administration doit pouvoir écrire
-dans `data/` ; sans administration, la lecture seule suffit.
+`public/admin.php` est à conserver pour corriger chaque année les
+contenus du calendrier. Il reste dans le dossier privé du plugin :
+le site hôte doit lui ouvrir une route admin protégée et ajouter
+un lien dans son menu. Le processus PHP doit pouvoir écrire dans
+`data/` (fichiers JSON, verrous et fichiers temporaires). Sauvegarder
+les deux JSON avant toute mise à jour du plugin.
+`data/.htaccess` n'est utile que si `data/` se retrouve exposé par
+Apache, ce qui est déconseillé.
 
 **Ne pas transférer pour cet usage :** `public/index.php` (simple aperçu),
 `tools/import-sql.php` (import CLI inutile avec le calendrier fourni),
@@ -140,30 +147,33 @@ echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone(
 
 ## Administration
 
-L'interface indépendante est `public/admin.php`. Elle est **désactivée
-par défaut** : avant de l'exposer, définir une variable d'environnement
-`CAMIDEV_EPHEMERIDE_ADMIN_PASSWORD_HASH` contenant un hash créé avec
-`password_hash()` (jamais le mot de passe en clair). Par exemple :
+`public/admin.php` permet de corriger les jours et fêtes qui changent
+d'une année à l'autre. Pour l'installation privée décrite ci-dessus,
+créer une route **réservée aux administrateurs** dans le site hôte
+et un lien « Éphéméride » dans son menu admin. Avant d'inclure cette
+page depuis la route, définir `$camidevEphemerideAdminAutorise` comme
+callable retournant `true` uniquement pour un administrateur du site
+authentifié. Inclure ensuite le fichier privé
+`SITE_PLUGINS_DIR . '/camidev-ephemeride/public/admin.php'`, avant
+toute sortie HTML (la page gère ses propres en-têtes HTTP).
+Le fichier ne doit pas être accessible directement par une URL publique.
+
+Sans authentification admin fournie par le site hôte, l'interface est
+**désactivée par défaut**. Pour la servir de façon autonome, définir
+`CAMIDEV_EPHEMERIDE_ADMIN_PASSWORD_HASH` dans l'environnement PHP avec
+un hash créé par `password_hash()` (jamais le mot de passe en clair) :
 
 ```sh
 php -r "echo password_hash('UN_MOT_DE_PASSE_FORT', PASSWORD_DEFAULT), PHP_EOL;"
 ```
 
-Configurer ensuite la variable dans l'environnement PHP du serveur,
-servir `public/admin.php` exclusivement en HTTPS, puis s'y connecter.
-La page gère un login indépendant, CSRF, limitation des tentatives par
+Servir cette page exclusivement en HTTPS, puis s'y connecter.
+La page gère alors un login indépendant, CSRF, limitation des tentatives par
 session, édition des jours par mois et réglages d'affichage/fuseau/
 emplacement (`header`, `sidebar`, `footer`).
 Elle ne crée aucun compte et n'envoie aucun secret par e-mail.
-
-Si le site a déjà un contrôle d'accès **personnel/admin**, il peut
-inclure `public/admin.php` depuis une route protégée en définissant
-auparavant `$camidevEphemerideAdminAutorise` comme callable retournant `true`
-uniquement pour un administrateur authentifié. Dans l'installation
-ci-dessus, cette page reste privée tant que le site hôte ne crée pas
-explicitement une route admin et un lien dans son menu. Si vous exposez
-son URL directe, protégez-la aussi : elle ne doit pas permettre de
-contourner la route protégée.
+Si une URL directe est exposée, elle doit aussi rester protégée :
+ne pas permettre de contourner l'authentification du site hôte.
 
 ## Données du calendrier et import optionnel
 
