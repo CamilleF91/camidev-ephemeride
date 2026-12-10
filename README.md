@@ -1,9 +1,14 @@
 # CamiDev Éphéméride
 
 Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune
-base SQL ni framework requis. Version actuelle : **0.2.0** (voir `VERSION`,
-`src/Version.php`, `CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
+base SQL ni framework requis. Version actuelle : **0.2.0** (voir
+`camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et
+`camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
 Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
+
+Dans ce guide, `camidev-ephemeride/` désigne le dossier racine du plugin
+une fois installé (par exemple `site/plugins/camidev-ephemeride/`), et
+non un sous-dossier à créer à l'intérieur du dépôt.
 
 ## Auteur
 
@@ -19,25 +24,30 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
 - **Ne jamais fusionner les dossiers du plugin avec ceux du site hôte.**
   Garder les fichiers déployés dans `camidev-ephemeride/` hors du
   DocumentRoot ; si le plugin est servi de façon autonome, seul son
-  propre `public/` doit être exposé.
-  Si ce n'est pas possible, bloquer l'accès HTTP à `data/`, `src/`,
-  `tools/` et `bootstrap.php` ; `data/.htaccess` ne protège que sous Apache.
-- Ne pas écraser `data/jours.json` ni `data/parametres.json` lors des
-  mises à jour : ils sont modifiés par l'administration. Les sauvegarder.
+  propre `camidev-ephemeride/public/` doit être exposé.
+  Si ce n'est pas possible, bloquer l'accès HTTP à
+  `camidev-ephemeride/data/`, `camidev-ephemeride/src/`,
+  `camidev-ephemeride/tools/` et `camidev-ephemeride/bootstrap.php` ;
+  `camidev-ephemeride/data/.htaccess` ne protège que sous Apache.
+- Ne pas écraser `camidev-ephemeride/data/jours.json` ni
+  `camidev-ephemeride/data/parametres.json` lors des mises à jour :
+  ils sont modifiés par l'administration. Les sauvegarder.
 
 ## Installation en bref
 
 1. Vérifier que le site hôte utilise PHP 8.2+ avec `calendar`, `intl` et `json`.
 2. Transférer les fichiers listés ci-dessous dans un dossier de plugin
-   privé, sans fusionner ses `data/` et `public/` avec ceux du site.
+   privé, sans fusionner `camidev-ephemeride/data/` et
+   `camidev-ephemeride/public/` avec les dossiers du site.
 3. Définir `SITE_PLUGINS_DIR` une fois dans l'amorçage du site hôte, avant
    le rendu des vues ; la constante désigne un **chemin disque**, pas une URL.
 4. Copier le CSS du plugin dans les assets publics et ajouter son lien
    dans le `<head>` du site.
-5. Charger le `bootstrap.php` du plugin avec cette constante, puis afficher
-   le résultat de `afficherPour('header')` avec `echo` ou `<?= ... ?>`.
-6. Pour corriger le calendrier, rendre `data/` inscriptible par PHP,
-   ajouter une route admin protégée qui inclut
+5. Charger `camidev-ephemeride/bootstrap.php` avec cette constante,
+   puis afficher le résultat de `afficherPour('header')` avec `echo`
+   ou `<?= ... ?>`.
+6. Pour corriger le calendrier, rendre `camidev-ephemeride/data/`
+   inscriptible par PHP et ajouter une route admin protégée qui inclut
    `camidev-ephemeride/public/admin.php` et un lien « Éphéméride » au
    menu admin. Ne pas exposer directement les fichiers privés du plugin.
 7. Vérifier la page publique, le chargement du CSS et l'accès admin ;
@@ -67,7 +77,7 @@ site/
 ```
 
 **À transférer dans `site/plugins/camidev-ephemeride/` pour afficher et
-administrer le calendrier :**
+administrer le calendrier (chemins de la liste relatifs à ce dossier) :**
 
 ```text
 bootstrap.php
@@ -82,29 +92,34 @@ public/admin.php
 ```
 
 **À transférer séparément dans les assets publics du site :**
-`public/camidev-ephemeride.css` du dépôt, sous l'URL choisie par le site
-(ici `site/public/assets/camidev-ephemeride.css`). Le CSS n'est pas
-chargé automatiquement par le plugin.
+`camidev-ephemeride/public/camidev-ephemeride.css` du dépôt, sous
+l'URL choisie par le site (ici `site/public/assets/camidev-ephemeride.css`).
+Le CSS n'est pas chargé automatiquement par le plugin.
 
-`public/admin.php` est à conserver pour corriger chaque année les
-contenus du calendrier. Il reste dans le dossier privé du plugin :
+`camidev-ephemeride/public/admin.php` est à conserver pour corriger
+chaque année les contenus du calendrier. Il reste dans le dossier privé du plugin :
 le site hôte doit lui ouvrir une route admin protégée et ajouter
 un lien dans son menu. Le processus PHP doit pouvoir écrire dans
-`data/` (fichiers JSON, verrous et fichiers temporaires). Sauvegarder
-les deux JSON avant toute mise à jour du plugin.
-`data/.htaccess` n'est utile que si `data/` se retrouve exposé par
+`camidev-ephemeride/data/` (fichiers JSON, verrous et fichiers
+temporaires). Sauvegarder les deux JSON avant toute mise à jour du plugin.
+`camidev-ephemeride/data/.htaccess` n'est utile que si
+`camidev-ephemeride/data/` se retrouve exposé par
 Apache, ce qui est déconseillé.
 
-**Ne pas transférer pour cet usage :** `public/index.php` (simple aperçu),
-`tools/import-sql.php` (import CLI inutile avec le calendrier fourni),
-`tests/`, `README.md`, `CHANGELOG.md`, `VERSION`, `.gitignore` et `.git/`.
-Ces fichiers restent dans le dépôt de développement ; `src/Version.php`
-est nécessaire, mais le fichier `VERSION` ne l'est pas à l'exécution.
+**Ne pas transférer pour cet usage :** `camidev-ephemeride/public/index.php`
+(simple aperçu), `camidev-ephemeride/tools/import-sql.php` (import CLI
+inutile avec le calendrier fourni), `camidev-ephemeride/tests/`,
+`camidev-ephemeride/README.md`, `camidev-ephemeride/CHANGELOG.md`,
+`camidev-ephemeride/VERSION`, `camidev-ephemeride/.gitignore` et
+`camidev-ephemeride/.git/` du dépôt.
+Ces fichiers restent dans le dépôt de développement ;
+`camidev-ephemeride/src/Version.php` est nécessaire, mais
+`camidev-ephemeride/VERSION` ne l'est pas à l'exécution.
 
-Dans le dépôt du plugin, les noms `public/` et `data/` restent
-**à l'intérieur de `camidev-ephemeride/`** : ils ne remplacent jamais les
-dossiers homonymes du site. Ne copier vers le dossier public du site
-que la feuille `public/camidev-ephemeride.css` du dépôt.
+Dans le dépôt du plugin, `camidev-ephemeride/public/` et
+`camidev-ephemeride/data/` ne remplacent jamais les dossiers homonymes
+du site. Ne copier vers le dossier public du site que la feuille
+`camidev-ephemeride/public/camidev-ephemeride.css` du dépôt.
 Dans le `head` du gabarit hôte, lier cette copie :
 
 ```html
@@ -145,8 +160,9 @@ Placer ensuite dans les zones du gabarit du site (celles qui existent) :
 
 Un seul de ces appels renvoie du HTML : celui correspondant à
 `position` dans l'administration. **Par défaut : `header`** (également
-dans l'aperçu livré `public/index.php`). Pour un placement entièrement
-manuel sans choix de position, utiliser `$ephemeride->afficher()`.
+dans l'aperçu livré `camidev-ephemeride/public/index.php`). Pour un
+placement entièrement manuel sans choix de position, utiliser
+`$ephemeride->afficher()`.
 Ces méthodes retournent une chaîne : `<?= ... ?>` l'affiche (ou utiliser
 `echo` dans un bloc PHP) ; un appel sans affichage laisse la zone vide.
 Un site hôte doit appeler explicitement la méthode dans son gabarit :
@@ -200,9 +216,9 @@ ne pas permettre de contourner l'authentification du site hôte.
 
 ## Données du calendrier et import optionnel
 
-Le calendrier est fourni dans `data/jours.json` : **aucun import n'est
-nécessaire** pour utiliser le plugin. Les jours peuvent être modifiés
-dans l'administration.
+Le calendrier est fourni dans `camidev-ephemeride/data/jours.json` :
+**aucun import n'est nécessaire** pour utiliser le plugin. Les jours
+peuvent être modifiés dans l'administration.
 
 Si vous disposez déjà d'un export phpMyAdmin d'une table `ephemeride`
 avec les champs indiqués ci-dessous, un outil de conversion est
@@ -210,7 +226,7 @@ avec les champs indiqués ci-dessous, un outil de conversion est
 est vide** et refuse d'écraser les données livrées ou vos modifications :
 
 ```sh
-php tools/import-sql.php "/chemin/vers/ephemeride.sql"
+php /chemin/vers/camidev-ephemeride/tools/import-sql.php "/chemin/vers/ephemeride.sql"
 ```
 
 Le fichier JSON reprend `mois`, `jour`, `saint`, `commentaire`,
@@ -227,15 +243,18 @@ ou retirer ces mentions figées via l'administration si nécessaire.
 
 ## Versionnement
 
-Le dossier est un dépôt Git local séparé ; `VERSION` est le numéro
-lisible par un intégrateur, `Version::NUMBER` est exposé au code et
-`CHANGELOG.md` note les changements. Utiliser [SemVer](https://semver.org/)
-(`MAJEUR.MINEUR.CORRECTIF`) et des tags Git (`v0.2.0`, etc.). Les
+Le dossier `camidev-ephemeride/` est un dépôt Git séparé ;
+`camidev-ephemeride/VERSION` est le numéro lisible par un intégrateur,
+`Version::NUMBER` est exposé au code et
+`camidev-ephemeride/CHANGELOG.md` note les changements. Utiliser
+[SemVer](https://semver.org/) (`MAJEUR.MINEUR.CORRECTIF`) et des tags
+Git (`v0.2.0`, etc.). Les
 versions `0.x` restent expérimentales ; passer à `1.0.0` après
 validation sur un site hôte. Dépôt :
 `https://github.com/CamilleF91/camidev-ephemeride`.
 
 Les docblocks des classes et points d'entrée indiquent `@author Camille F. (CamiDev)`
 et `@since` (version d'introduction). `@date` n'est pas un tag PHPDoc
-standard : les dates de publication sont dans `CHANGELOG.md`, et
+standard : les dates de publication sont dans
+`camidev-ephemeride/CHANGELOG.md`, et
 l'historique Git conserve les dates des modifications.
