@@ -40,18 +40,18 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
    privé, sans fusionner `camidev-ephemeride/data/` et
    `camidev-ephemeride/public/` avec les dossiers du site.
 3. Définir `SITE_PLUGINS_DIR` une fois dans l'amorçage du site hôte, avant
-   le rendu des vues ; la constante désigne un **chemin disque**, pas une URL.
+   le rendu des vues ; elle désigne le **dossier parent** du plugin
+   sur le disque, pas une URL.
 4. Copier le CSS du plugin dans les assets publics et ajouter son lien
    dans le `<head>` du site.
 5. Charger `camidev-ephemeride/bootstrap.php` avec cette constante,
    puis afficher le résultat de `afficherPour('header')` avec `echo`
    ou `<?= ... ?>`.
-6. Pour corriger le calendrier, rendre `camidev-ephemeride/data/`
-   inscriptible par PHP et activer l'admin depuis l'amorçage du site
-   avec son propre contrôle d'accès. Aucun contrôleur ni route GET/POST
-   supplémentaires ne sont nécessaires. Ajouter un lien au menu admin
-   si le site en possède un.
-7. Vérifier la page publique, le chargement du CSS et l'accès admin ;
+6. Dans le même amorçage, **après la session du site**, appeler
+   `servirAdministration('/admin/ephemeride', ...)` avec son contrôle
+   d'accès admin ; rendre `camidev-ephemeride/data/` inscriptible par PHP.
+   Aucun contrôleur ni route GET/POST supplémentaire n'est nécessaire.
+7. Vérifier la page publique, le CSS et l'URL `/admin/ephemeride` ;
    sauvegarder les JSON avant toute mise à jour ou correction.
 
 Les exemples de chemins, les fichiers exacts à transférer et les deux
@@ -71,10 +71,11 @@ site/
       data/                        <- jours.json et parametres.json
       src/
       public/
-        admin.php                  <- administration via une route protégée
+        admin.php                  <- appelé depuis le bootstrap du site
   public/                         <- DocumentRoot du site hôte
     assets/
-      camidev-ephemeride.css      <- copie de la feuille du plugin
+      css/
+        camidev-ephemeride.css    <- copie de la feuille du plugin
 ```
 
 **À transférer dans `site/plugins/camidev-ephemeride/` pour afficher et
@@ -94,7 +95,7 @@ public/admin.php
 
 **À transférer séparément dans les assets publics du site :**
 `camidev-ephemeride/public/camidev-ephemeride.css` du dépôt, sous
-l'URL choisie par le site (ici `site/public/assets/camidev-ephemeride.css`).
+l'URL choisie par le site (ici `site/public/assets/css/camidev-ephemeride.css`).
 Le CSS n'est pas chargé automatiquement par le plugin.
 
 `camidev-ephemeride/public/admin.php` est à conserver pour corriger
@@ -123,25 +124,69 @@ du site. Ne copier vers le dossier public du site que la feuille
 Dans le `head` du gabarit hôte, lier cette copie :
 
 ```html
-<link rel="stylesheet" href="/assets/camidev-ephemeride.css">
+<link rel="stylesheet" href="/assets/css/camidev-ephemeride.css">
 ```
 
-Avant d'appeler le plugin, définir **une seule fois** le chemin disque du
-dossier `plugins/` dans l'amorçage ou la configuration du site hôte
-(ici, dans `site/bootstrap.php`, chargé avant les vues) :
+### Configuration du bootstrap hôte
+
+Dans `site/bootstrap.php`, chargé avant le routeur et les vues, définir
+**une seule fois** le chemin disque du dossier **parent** `plugins/` :
 
 ```php
 define('SITE_PLUGINS_DIR', __DIR__ . '/plugins');
 ```
 
 `__DIR__` désigne le dossier du fichier qui contient cette définition.
+Ici, la constante vaut le chemin disque absolu vers `site/plugins` ; le nom
+`/camidev-ephemeride` est ajouté aux appels ci-dessous. Ne pas inclure
+ce nom dans la constante, sinon il serait répété.
 Si `plugins/` se trouve **à côté** de `site/` plutôt que dedans, utiliser
 `dirname(__DIR__) . '/plugins'` depuis ce même fichier. Adapter ce chemin
-à l'arborescence réelle : ce n'est pas une URL. La constante doit être
-définie avant de rendre le gabarit ; ne pas la redéfinir dans chaque vue.
+à l'arborescence réelle : ce n'est **pas une URL**. La constante doit être
+définie avant les appels suivants ; ne pas la redéfinir dans chaque vue.
 
-Dans le gabarit, charger le plugin une fois par requête à l'aide de
-cette constante :
+**À la fin de ce même bootstrap, après l'ouverture de la session du
+site et avant le routeur et toute sortie HTML**, activer l'administration.
+Le callback est le contrôle d'accès du site hôte ; il doit exiger un
+utilisateur administrateur authentifié et refuser tout autre visiteur :
+
+```php
+(require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php')
+    ->servirAdministration('/admin/ephemeride', static function (): bool {
+        // Contrôle du site hôte : session + rôle administrateur.
+        // Peut aussi rediriger vers la connexion ou stopper l'accès.
+        return votreUtilisateurEstAdmin();
+    });
+```
+
+L'appel n'agit que pour `/admin/ephemeride` (GET et POST) ; les autres
+requêtes continuent vers le routeur du site. Le contrôle d'accès doit
+être effectué **avant** de retourner `true` : si le callback retourne
+`false`, l'accès est refusé (HTTP 403). Il n'y a ni contrôleur ni
+route GET/POST à créer dans le site hôte.
+
+`votreUtilisateurEstAdmin()` n'est pas une fonction du plugin : c'est un
+marqueur pour **votre** contrôle. Deux exemples à adapter à
+l'authentification du site hôte :
+
+```php
+// Vérification par session : renvoie true seulement pour un admin.
+return !empty($_SESSION['user']) && ($_SESSION['user']['role'] ?? '') === 'admin';
+```
+
+```php
+// Variante : rediriger vers la connexion du site au lieu de 403.
+if (empty($_SESSION['admin'])) {
+    header('Location: /connexion');
+    exit;
+}
+return true;
+```
+
+Dans le gabarit, charger une instance pour le rendu à l'aide de cette
+constante. L'appel admin du bootstrap n'affiche pas le widget ;
+`bootstrap.php` peut être requis à nouveau (ses classes sont chargées
+avec `require_once`) :
 
 ```php
 <?php $ephemeride = require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php'; ?>
@@ -188,33 +233,20 @@ echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone(
 ## Administration
 
 `camidev-ephemeride/public/admin.php` permet de corriger les jours et
-fêtes qui changent d'une année à l'autre. Dans le `bootstrap.php` du
-site hôte, **après sa session et avant toute sortie HTML**, activer
-l'accès avec un seul appel. Exemple pour un hôte utilisant
-`votreControleAdmin()` :
+fêtes qui changent d'une année à l'autre. Après la configuration du
+bootstrap hôte ci-dessus, l'ouvrir à l'URL `/admin/ephemeride` du site
+avec un compte administrateur. Le callback vérifie les droits du site
+et peut rediriger un visiteur vers sa connexion. Aucun second mot de
+passe n'est nécessaire avec ce mode d'accès.
 
-```php
-(require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php')
-    ->servirAdministration('/admin/ephemeride', static function (): bool {
-        votreControleAdmin();
-        return true;
-    });
-```
-
-Adapter le callback à l'authentification du site hôte : il doit
-retourner `true` **seulement après** avoir vérifié que l'utilisateur
-est administrateur. Un refus renvoie HTTP 403 ; `votreControleAdmin()` peut
-également rediriger vers la connexion du site. Le plugin intercepte
-uniquement `/admin/ephemeride` (GET et POST), puis laisse les autres
-requêtes au routeur du site. Il n'est pas nécessaire de créer un
-contrôleur ou des routes dans le site hôte. Pour afficher un lien dans
-le menu admin, ajouter « Éphéméride » vers `/admin/ephemeride` dans
-la configuration du menu du site : un plugin autonome ne peut pas
-deviner cette structure.
-
-Le fichier privé du plugin ne doit pas être accessible directement
-par une URL publique. La page gère ses propres en-têtes et son HTML,
-sans utiliser le gabarit admin du site hôte.
+`/admin/ephemeride` est une **URL du site**, distincte du chemin disque
+`SITE_PLUGINS_DIR . '/camidev-ephemeride/public/admin.php'` : le plugin
+charge ce fichier lui-même. Pour proposer un lien dans le menu admin,
+ajouter « Éphéméride » vers cette URL dans la configuration du menu du
+site ; le lien n'apparaît pas automatiquement. Dans ce mode, le fichier
+du plugin doit rester privé et ne pas être accessible directement par HTTP.
+La page gère ses propres en-têtes et son HTML, sans utiliser le
+gabarit admin du site hôte. L'accès admin doit se faire en HTTPS.
 
 Sans authentification admin fournie par le site hôte, l'interface est
 **désactivée par défaut**. Pour la servir de façon autonome, définir
@@ -226,12 +258,20 @@ php -r "echo password_hash('UN_MOT_DE_PASSE_FORT', PASSWORD_DEFAULT), PHP_EOL;"
 ```
 
 Servir cette page exclusivement en HTTPS, puis s'y connecter.
+Ce mode autonome est distinct de `/admin/ephemeride` : la route du
+bootstrap hôte exige toujours son callback d'autorisation.
 La page gère alors un login indépendant, CSRF, limitation des tentatives par
 session, édition des jours par mois et réglages d'affichage/fuseau/
 emplacement (`header`, `sidebar`, `footer`).
 Elle ne crée aucun compte et n'envoie aucun secret par e-mail.
 Si une URL directe est exposée, elle doit aussi rester protégée :
 ne pas permettre de contourner l'authentification du site hôte.
+
+Après installation, vérifier que l'URL admin refuse un visiteur non
+autorisé, qu'un administrateur peut parcourir les mois et, après avoir
+sauvegardé les deux JSON, qu'une correction est conservée après
+rechargement. Vérifier également que les fichiers privés du plugin ne
+sont pas accessibles directement par HTTP.
 
 ## Données du calendrier et import optionnel
 
