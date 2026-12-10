@@ -37,9 +37,9 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
 5. Charger le `bootstrap.php` du plugin avec cette constante, puis afficher
    le résultat de `afficherPour('header')` avec `echo` ou `<?= ... ?>`.
 6. Pour corriger le calendrier, rendre `data/` inscriptible par PHP,
-   ajouter une route admin protégée qui inclut `public/admin.php` et
-   un lien « Éphéméride » au menu admin. Ne pas exposer directement
-   les fichiers privés du plugin.
+   ajouter une route admin protégée qui inclut
+   `camidev-ephemeride/public/admin.php` et un lien « Éphéméride » au
+   menu admin. Ne pas exposer directement les fichiers privés du plugin.
 7. Vérifier la page publique, le chargement du CSS et l'accès admin ;
    sauvegarder les JSON avant toute mise à jour ou correction.
 
@@ -169,10 +169,11 @@ echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone(
 
 ## Administration
 
-`public/admin.php` permet de corriger les jours et fêtes qui changent
-d'une année à l'autre. Pour l'installation privée décrite ci-dessus,
-créer une route **réservée aux administrateurs** dans le site hôte
-et un lien « Éphéméride » dans son menu admin. Avant d'inclure cette
+`camidev-ephemeride/public/admin.php` permet de corriger les jours et
+fêtes qui changent d'une année à l'autre. Pour l'installation privée
+décrite ci-dessus, créer une route **réservée aux administrateurs**
+dans le site hôte et un lien « Éphéméride » dans son menu admin.
+Avant d'inclure cette
 page depuis la route, définir `$camidevEphemerideAdminAutorise` comme
 callable retournant `true` uniquement pour un administrateur du site
 authentifié. Inclure ensuite le fichier privé
