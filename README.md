@@ -17,8 +17,9 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
   L'entrée du 29 février est à compléter dans l'administration ; la
   couleur du temps est calculée même lorsque le jour n'a pas de saint.
 - **Ne jamais fusionner les dossiers du plugin avec ceux du site hôte.**
-  Garder `camidev-ephemeride/` entier hors du DocumentRoot ; si le plugin
-  est servi de façon autonome, seul son propre `public/` doit être exposé.
+  Garder les fichiers déployés dans `camidev-ephemeride/` hors du
+  DocumentRoot ; si le plugin est servi de façon autonome, seul son
+  propre `public/` doit être exposé.
   Si ce n'est pas possible, bloquer l'accès HTTP à `data/`, `src/`,
   `tools/` et `bootstrap.php` ; `data/.htaccess` ne protège que sous Apache.
 - Ne pas écraser `data/jours.json` ni `data/parametres.json` lors des
@@ -32,21 +33,49 @@ Exemple si **le DocumentRoot du site hôte est `site/public/`** :
 site/
   bootstrap.php                  <- amorçage du site hôte (exemple)
   plugins/
-    camidev-ephemeride/           <- dossier complet du plugin, hors accès web
+    camidev-ephemeride/           <- fichiers nécessaires, hors accès web
       bootstrap.php
-      data/                        <- données du plugin, pas celles du site
+      data/                        <- jours.json et parametres.json
       src/
-      public/                     <- aperçu et admin autonomes, non exposés ici
-      tools/                      <- import CLI facultatif
   public/                         <- DocumentRoot du site hôte
     assets/
       camidev-ephemeride.css      <- copie de la feuille du plugin
 ```
 
-Les noms `public/` et `data/` existent aussi dans le plugin, mais restent
-**à l'intérieur de `plugins/camidev-ephemeride/`** : ils ne remplacent
-jamais les dossiers homonymes du site. Ne copier vers le dossier public
-du site que `camidev-ephemeride/public/camidev-ephemeride.css`.
+**À transférer dans `site/plugins/camidev-ephemeride/` pour afficher le widget :**
+
+```text
+bootstrap.php
+src/Ephemeride.php
+src/Fichier.php
+src/Liturgie.php
+src/Plugin.php
+src/Version.php
+data/jours.json
+data/parametres.json
+```
+
+**À transférer séparément dans les assets publics du site :**
+`public/camidev-ephemeride.css` du dépôt, sous l'URL choisie par le site
+(ici `site/public/assets/camidev-ephemeride.css`). Le CSS n'est pas
+chargé automatiquement par le plugin.
+
+**Facultatif :** `public/admin.php` si une route admin protégée du site
+doit inclure cette interface ; le placer dans le dossier privé du plugin.
+`data/.htaccess` n'est utile que si le dossier `data/` se retrouve exposé
+par Apache, ce qui est déconseillé. L'administration doit pouvoir écrire
+dans `data/` ; sans administration, la lecture seule suffit.
+
+**Ne pas transférer pour cet usage :** `public/index.php` (simple aperçu),
+`tools/import-sql.php` (import CLI inutile avec le calendrier fourni),
+`tests/`, `README.md`, `CHANGELOG.md`, `VERSION`, `.gitignore` et `.git/`.
+Ces fichiers restent dans le dépôt de développement ; `src/Version.php`
+est nécessaire, mais le fichier `VERSION` ne l'est pas à l'exécution.
+
+Dans le dépôt du plugin, les noms `public/` et `data/` restent
+**à l'intérieur de `camidev-ephemeride/`** : ils ne remplacent jamais les
+dossiers homonymes du site. Ne copier vers le dossier public du site
+que la feuille `public/camidev-ephemeride.css` du dépôt.
 Dans le `head` du gabarit hôte, lier cette copie :
 
 ```html
