@@ -25,6 +25,28 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
 - Ne pas écraser `data/jours.json` ni `data/parametres.json` lors des
   mises à jour : ils sont modifiés par l'administration. Les sauvegarder.
 
+## Installation en bref
+
+1. Vérifier que le site hôte utilise PHP 8.2+ avec `calendar`, `intl` et `json`.
+2. Transférer les fichiers listés ci-dessous dans un dossier de plugin
+   privé, sans fusionner ses `data/` et `public/` avec ceux du site.
+3. Définir `SITE_PLUGINS_DIR` une fois dans l'amorçage du site hôte, avant
+   le rendu des vues ; la constante désigne un **chemin disque**, pas une URL.
+4. Copier le CSS du plugin dans les assets publics et ajouter son lien
+   dans le `<head>` du site.
+5. Charger le `bootstrap.php` du plugin avec cette constante, puis afficher
+   le résultat de `afficherPour('header')` avec `echo` ou `<?= ... ?>`.
+6. Pour corriger le calendrier, rendre `data/` inscriptible par PHP,
+   ajouter une route admin protégée qui inclut `public/admin.php` et
+   un lien « Éphéméride » au menu admin. Ne pas exposer directement
+   les fichiers privés du plugin.
+7. Vérifier la page publique, le chargement du CSS et l'accès admin ;
+   sauvegarder les JSON avant toute mise à jour ou correction.
+
+Les exemples de chemins, les fichiers exacts à transférer et les deux
+modes d'authentification admin sont détaillés dans les sections suivantes.
+Aucune base SQL n'est requise.
+
 ## Intégration à un site PHP
 
 Exemple si **le DocumentRoot du site hôte est `site/public/`** :
