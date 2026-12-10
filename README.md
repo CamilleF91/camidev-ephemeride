@@ -12,25 +12,50 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
 ## Prérequis et fichiers
 
 - PHP 8.2+ avec `calendar`, `intl` et `json`, permission d'écriture sur
-  `data/` pour l'administration.
-- `data/jours.json` contient **365 entrées** prêtes à l'emploi.
+  `camidev-ephemeride/data/` pour l'administration.
+- `camidev-ephemeride/data/jours.json` contient **365 entrées** prêtes à l'emploi.
   L'entrée du 29 février est à compléter dans l'administration ; la
   couleur du temps est calculée même lorsque le jour n'a pas de saint.
-- **Seul `public/` doit être servi par le serveur web.** Garder `data/`,
-  `src/`, `tools/` et `bootstrap.php` hors du DocumentRoot. Si ce n'est
-  pas possible, bloquer impérativement l'accès HTTP à ces dossiers ;
-  `data/.htaccess` protège le dossier sous Apache, pas sous Nginx.
+- **Ne jamais fusionner les dossiers du plugin avec ceux du site hôte.**
+  Garder `camidev-ephemeride/` entier hors du DocumentRoot ; si le plugin
+  est servi de façon autonome, seul son propre `public/` doit être exposé.
+  Si ce n'est pas possible, bloquer l'accès HTTP à `data/`, `src/`,
+  `tools/` et `bootstrap.php` ; `data/.htaccess` ne protège que sous Apache.
 - Ne pas écraser `data/jours.json` ni `data/parametres.json` lors des
   mises à jour : ils sont modifiés par l'administration. Les sauvegarder.
 
 ## Intégration à un site PHP
 
-Placer le plugin où le PHP du site peut y accéder. Dans le `head` du
-gabarit, lier `public/camidev-ephemeride.css` à l'URL sous laquelle ce fichier
-statique est servi. Initialiser le plugin une fois par requête :
+Exemple si **le DocumentRoot du site hôte est `site/public/`** :
+
+```text
+site/
+  plugins/
+    camidev-ephemeride/           <- dossier complet du plugin, hors accès web
+      bootstrap.php
+      data/                        <- données du plugin, pas celles du site
+      src/
+      public/                     <- aperçu et admin autonomes, non exposés ici
+      tools/                      <- import CLI facultatif
+  public/                         <- DocumentRoot du site hôte
+    assets/
+      camidev-ephemeride.css      <- copie de la feuille du plugin
+```
+
+Les noms `public/` et `data/` existent aussi dans le plugin, mais restent
+**à l'intérieur de `plugins/camidev-ephemeride/`** : ils ne remplacent
+jamais les dossiers homonymes du site. Ne copier vers le dossier public
+du site que `camidev-ephemeride/public/camidev-ephemeride.css`.
+Dans le `head` du gabarit hôte, lier cette copie :
+
+```html
+<link rel="stylesheet" href="/assets/camidev-ephemeride.css">
+```
+
+Initialiser le plugin par son chemin sur le disque une fois par requête :
 
 ```php
-<?php $ephemeride = require '/chemin/vers/Ephemeride_Plugin/bootstrap.php'; ?>
+<?php $ephemeride = require '/chemin/vers/site/plugins/camidev-ephemeride/bootstrap.php'; ?>
 ```
 
 Placer ensuite dans les zones du gabarit du site (celles qui existent) :
@@ -87,9 +112,11 @@ Elle ne crée aucun compte et n'envoie aucun secret par e-mail.
 Si le site a déjà un contrôle d'accès **personnel/admin**, il peut
 inclure `public/admin.php` depuis une route protégée en définissant
 auparavant `$camidevEphemerideAdminAutorise` comme callable retournant `true`
-uniquement pour un administrateur authentifié. Protéger aussi l'URL
-directe de `public/admin.php` : sinon elle reste accessible hors route
-si la variable d'environnement du mot de passe est définie.
+uniquement pour un administrateur authentifié. Dans l'installation
+ci-dessus, cette page reste privée tant que le site hôte ne crée pas
+explicitement une route admin et un lien dans son menu. Si vous exposez
+son URL directe, protégez-la aussi : elle ne doit pas permettre de
+contourner la route protégée.
 
 ## Données du calendrier et import optionnel
 
