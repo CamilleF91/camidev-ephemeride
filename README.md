@@ -1,7 +1,7 @@
 # CamiDev Éphéméride
 
 Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune
-base SQL ni framework requis. Version actuelle : **0.2.1** (voir
+base SQL ni framework requis. Version actuelle : **0.3.0** (voir
 `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et
 `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
 Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
@@ -47,9 +47,10 @@ Ce plugin est développé par **Camille F.**, sous le nom **CamiDev**.
    puis afficher le résultat de `afficherPour('header')` avec `echo`
    ou `<?= ... ?>`.
 6. Pour corriger le calendrier, rendre `camidev-ephemeride/data/`
-   inscriptible par PHP et ajouter une route admin protégée qui inclut
-   `camidev-ephemeride/public/admin.php` et un lien « Éphéméride » au
-   menu admin. Ne pas exposer directement les fichiers privés du plugin.
+   inscriptible par PHP et activer l'admin depuis l'amorçage du site
+   avec son propre contrôle d'accès. Aucun contrôleur ni route GET/POST
+   supplémentaires ne sont nécessaires. Ajouter un lien au menu admin
+   si le site en possède un.
 7. Vérifier la page publique, le chargement du CSS et l'accès admin ;
    sauvegarder les JSON avant toute mise à jour ou correction.
 
@@ -97,9 +98,8 @@ l'URL choisie par le site (ici `site/public/assets/camidev-ephemeride.css`).
 Le CSS n'est pas chargé automatiquement par le plugin.
 
 `camidev-ephemeride/public/admin.php` est à conserver pour corriger
-chaque année les contenus du calendrier. Il reste dans le dossier privé du plugin :
-le site hôte doit lui ouvrir une route admin protégée et ajouter
-un lien dans son menu. Le processus PHP doit pouvoir écrire dans
+chaque année les contenus du calendrier. Il reste dans le dossier privé
+du plugin. Le processus PHP doit pouvoir écrire dans
 `camidev-ephemeride/data/` (fichiers JSON, verrous et fichiers
 temporaires). Sauvegarder les deux JSON avant toute mise à jour du plugin.
 `camidev-ephemeride/data/.htaccess` n'est utile que si
@@ -188,16 +188,33 @@ echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone(
 ## Administration
 
 `camidev-ephemeride/public/admin.php` permet de corriger les jours et
-fêtes qui changent d'une année à l'autre. Pour l'installation privée
-décrite ci-dessus, créer une route **réservée aux administrateurs**
-dans le site hôte et un lien « Éphéméride » dans son menu admin.
-Avant d'inclure cette
-page depuis la route, définir `$camidevEphemerideAdminAutorise` comme
-callable retournant `true` uniquement pour un administrateur du site
-authentifié. Inclure ensuite le fichier privé
-`SITE_PLUGINS_DIR . '/camidev-ephemeride/public/admin.php'`, avant
-toute sortie HTML (la page gère ses propres en-têtes HTTP).
-Le fichier ne doit pas être accessible directement par une URL publique.
+fêtes qui changent d'une année à l'autre. Dans le `bootstrap.php` du
+site hôte, **après sa session et avant toute sortie HTML**, activer
+l'accès avec un seul appel. Exemple pour un hôte utilisant
+`votreControleAdmin()` :
+
+```php
+(require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php')
+    ->servirAdministration('/admin/ephemeride', static function (): bool {
+        votreControleAdmin();
+        return true;
+    });
+```
+
+Adapter le callback à l'authentification du site hôte : il doit
+retourner `true` **seulement après** avoir vérifié que l'utilisateur
+est administrateur. Un refus renvoie HTTP 403 ; `votreControleAdmin()` peut
+également rediriger vers la connexion du site. Le plugin intercepte
+uniquement `/admin/ephemeride` (GET et POST), puis laisse les autres
+requêtes au routeur du site. Il n'est pas nécessaire de créer un
+contrôleur ou des routes dans le site hôte. Pour afficher un lien dans
+le menu admin, ajouter « Éphéméride » vers `/admin/ephemeride` dans
+la configuration du menu du site : un plugin autonome ne peut pas
+deviner cette structure.
+
+Le fichier privé du plugin ne doit pas être accessible directement
+par une URL publique. La page gère ses propres en-têtes et son HTML,
+sans utiliser le gabarit admin du site hôte.
 
 Sans authentification admin fournie par le site hôte, l'interface est
 **désactivée par défaut**. Pour la servir de façon autonome, définir
@@ -250,7 +267,7 @@ Le dossier `camidev-ephemeride/` est un dépôt Git séparé ;
 `Version::NUMBER` est exposé au code et
 `camidev-ephemeride/CHANGELOG.md` note les changements. Utiliser
 [SemVer](https://semver.org/) (`MAJEUR.MINEUR.CORRECTIF`) et des tags
-Git (`v0.2.1`, etc.). Les
+Git (`v0.3.0`, etc.). Les
 versions `0.x` restent expérimentales ; passer à `1.0.0` après
 validation sur un site hôte. Dépôt :
 `https://github.com/CamilleF91/camidev-ephemeride`.

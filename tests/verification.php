@@ -28,6 +28,16 @@ verifier(Ephemeride::duJour(1, 1)['saint'] === "Jour de l'An", 'Import apostroph
 verifier(Ephemeride::duJour(2, 30) === null, 'Date invalide.');
 
 $p = new Plugin();
+$ancienneUri = $_SERVER['REQUEST_URI'] ?? null;
+$_SERVER['REQUEST_URI'] = '/autre-page';
+$autorisationAppelee = false;
+$p->servirAdministration('/admin/ephemeride', static function () use (&$autorisationAppelee): bool {
+    $autorisationAppelee = true;
+    return true;
+});
+verifier(!$autorisationAppelee, 'Le contrôle admin ne doit pas être appelé hors de la route.');
+if ($ancienneUri === null) unset($_SERVER['REQUEST_URI']);
+else $_SERVER['REQUEST_URI'] = $ancienneUri;
 $noel = new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris'));
 $html = $p->afficher($noel);
 verifier(str_contains($html, 'Noël'), 'Fête fixe manquante.');

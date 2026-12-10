@@ -1,5 +1,10 @@
 # Historique
 
+## 0.3.0 - 2026-12-10
+
+- Activation de l'administration depuis le bootstrap du site hôte avec une seule méthode.
+- La route GET/POST est prise en charge par le plugin ; le contrôle d'accès reste fourni par l'hôte.
+
 ## 0.2.1 - 2026-12-10
 
 - Widget d'en-tête plus compact sur mobile, sans retirer les informations du jour.

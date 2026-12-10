@@ -62,6 +62,34 @@ final class Plugin
         Ephemeride::configurer($this->dossierDonnees . '/jours.json', $valides['timezone']);
     }
 
+    /**
+     * Sert l'administration avant le routeur hôte, après son contrôle d'accès.
+     *
+     * @param callable():bool $autoriser
+     */
+    public function servirAdministration(string $route, callable $autoriser): void
+    {
+        if ($route === '' || $route[0] !== '/' || $route === '/' || str_contains($route, '?')) {
+            throw new \InvalidArgumentException('Route d’administration invalide.');
+        }
+        $chemin = parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        if (!is_string($chemin) || rtrim($chemin, '/') !== rtrim($route, '/')) {
+            return;
+        }
+        if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)) {
+            header('Allow: GET, POST');
+            http_response_code(405);
+            exit;
+        }
+        if ($autoriser() !== true) {
+            http_response_code(403);
+            exit('Accès refusé.');
+        }
+        $camidevEphemerideAdminAutorise = static fn (): bool => true;
+        require dirname(__DIR__) . '/public/admin.php';
+        exit;
+    }
+
     public function afficherPour(string $position, ?DateTimeImmutable $date = null): string
     {
         return $this->parametres()['position'] === $position
