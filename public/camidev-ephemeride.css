@@ -29,3 +29,16 @@
 .camidev-ephem-rose { background: #b55977; }
 .camidev-ephem-noir { background: #414141; }
 .camidev-ephem-martyr { color: #a23434; }
+
+@media (max-width: 640px) {
+    .camidev-ephem-header {
+        padding: .65rem .85rem;
+        font-size: .91rem;
+        line-height: 1.35;
+    }
+    .camidev-ephem-header p { margin: .1rem 0; }
+    .camidev-ephem-header .camidev-ephem-marque { font-size: .64rem; letter-spacing: .1em; }
+    .camidev-ephem-header .camidev-ephem-date { font-size: 1.02rem; }
+    .camidev-ephem-header .camidev-ephem-saint { font-size: 1em; }
+    .camidev-ephem-header .camidev-ephem-couleur { font-size: .78rem; }
+}

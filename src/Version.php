@@ -11,5 +11,5 @@ namespace CamiDev\Ephemeride;
  */
 final class Version
 {
-    public const NUMBER = '0.2.0';
+    public const NUMBER = '0.2.1';
 }

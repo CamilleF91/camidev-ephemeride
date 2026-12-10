@@ -1,7 +1,7 @@
 # CamiDev Éphéméride
 
 Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune
-base SQL ni framework requis. Version actuelle : **0.2.0** (voir
+base SQL ni framework requis. Version actuelle : **0.2.1** (voir
 `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et
 `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
 Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
@@ -163,6 +163,8 @@ Un seul de ces appels renvoie du HTML : celui correspondant à
 dans l'aperçu livré `camidev-ephemeride/public/index.php`). Pour un
 placement entièrement manuel sans choix de position, utiliser
 `$ephemeride->afficher()`.
+L'affichage `header` se resserre sur mobile (écrans de 640 px ou moins) ;
+les informations restent visibles et les autres positions ne changent pas.
 Ces méthodes retournent une chaîne : `<?= ... ?>` l'affiche (ou utiliser
 `echo` dans un bloc PHP) ; un appel sans affichage laisse la zone vide.
 Un site hôte doit appeler explicitement la méthode dans son gabarit :
@@ -248,7 +250,7 @@ Le dossier `camidev-ephemeride/` est un dépôt Git séparé ;
 `Version::NUMBER` est exposé au code et
 `camidev-ephemeride/CHANGELOG.md` note les changements. Utiliser
 [SemVer](https://semver.org/) (`MAJEUR.MINEUR.CORRECTIF`) et des tags
-Git (`v0.2.0`, etc.). Les
+Git (`v0.2.1`, etc.). Les
 versions `0.x` restent expérimentales ; passer à `1.0.0` après
 validation sur un site hôte. Dépôt :
 `https://github.com/CamilleF91/camidev-ephemeride`.

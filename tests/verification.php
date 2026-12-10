@@ -33,6 +33,10 @@ $html = $p->afficher($noel);
 verifier(str_contains($html, 'Noël'), 'Fête fixe manquante.');
 verifier(str_contains($html, 'data-couleur="blanc"'), 'Couleur éditoriale ou liturgique manquante.');
 verifier(str_contains($html, 'CamiDev Éphéméride'), 'Marque absente du widget.');
+verifier(!str_contains($html, 'camidev-ephem-header'), 'Le rendu manuel ne doit pas être compact.');
+$htmlEntete = $p->afficherPour('header', $noel);
+verifier(str_contains($htmlEntete, 'camidev-ephem-header') && str_contains($htmlEntete, 'Noël'),
+    'La variante mobile de l’en-tête doit conserver le contenu.');
 
 $paques = new DateTimeImmutable('2027-03-28', new DateTimeZone('Europe/Paris'));
 verifier(Liturgie::couleurDuJour(null, $paques) === 'blanc', 'Pâques blanc.');
@@ -62,6 +66,8 @@ try {
         'show_commentaire' => true, 'position' => 'sidebar']);
     verifier($test->afficherPour('header', $janvier) === '', 'En-tête masqué après déplacement.');
     verifier($test->afficherPour('sidebar', $janvier) !== '', 'Affichage en barre latérale.');
+    verifier(!str_contains($test->afficherPour('sidebar', $janvier), 'camidev-ephem-header'),
+        'La barre latérale ne doit pas utiliser la variante d’en-tête.');
     $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 0, 'show_commentaire' => true]);
     verifier(!str_contains($test->afficher($janvier), 'alert(1)'), 'Commentaire masqué.');
     try {

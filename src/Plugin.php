@@ -64,10 +64,16 @@ final class Plugin
 
     public function afficherPour(string $position, ?DateTimeImmutable $date = null): string
     {
-        return $this->parametres()['position'] === $position ? $this->afficher($date) : '';
+        return $this->parametres()['position'] === $position
+            ? $this->rendre($date, $position === 'header') : '';
     }
 
     public function afficher(?DateTimeImmutable $date = null): string
+    {
+        return $this->rendre($date, false);
+    }
+
+    private function rendre(?DateTimeImmutable $date, bool $entete): string
     {
         $p = $this->parametres();
         if (!$p['enabled']) return '';
@@ -81,7 +87,8 @@ final class Plugin
         $formateur = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone());
         $jour = $formateur->format($date);
         if ($jour === false) throw new \RuntimeException('Formatage de la date impossible.');
-        $html = '<section class="camidev-ephem-widget" aria-label="CamiDev Éphéméride" data-couleur="' . Ephemeride::h($couleur) . '">'
+        $classe = $entete ? 'camidev-ephem-widget camidev-ephem-header' : 'camidev-ephem-widget';
+        $html = '<section class="' . $classe . '" aria-label="CamiDev Éphéméride" data-couleur="' . Ephemeride::h($couleur) . '">'
             . '<p class="camidev-ephem-marque">CamiDev <span>Éphéméride</span></p>'
             . '<p class="camidev-ephem-date"><time datetime="' . $date->format('Y-m-d') . '">' . Ephemeride::h($jour) . '</time></p>';
         if ($saint !== '') {

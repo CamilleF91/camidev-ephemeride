@@ -1,5 +1,10 @@
 # Historique
 
+## 0.2.1 - 2026-12-10
+
+- Widget d'en-tête plus compact sur mobile, sans retirer les informations du jour.
+- Barre latérale, pied de page et affichage manuel inchangés.
+
 ## 0.2.0 - 2026-12-09
 
 - Marque CamiDev Éphéméride dans le widget, l'administration et la documentation.
