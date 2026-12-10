@@ -30,6 +30,7 @@ Exemple si **le DocumentRoot du site hôte est `site/public/`** :
 
 ```text
 site/
+  bootstrap.php                  <- amorçage du site hôte (exemple)
   plugins/
     camidev-ephemeride/           <- dossier complet du plugin, hors accès web
       bootstrap.php
@@ -52,10 +53,25 @@ Dans le `head` du gabarit hôte, lier cette copie :
 <link rel="stylesheet" href="/assets/camidev-ephemeride.css">
 ```
 
-Initialiser le plugin par son chemin sur le disque une fois par requête :
+Avant d'appeler le plugin, définir **une seule fois** le chemin disque du
+dossier `plugins/` dans l'amorçage ou la configuration du site hôte
+(ici, dans `site/bootstrap.php`, chargé avant les vues) :
 
 ```php
-<?php $ephemeride = require '/chemin/vers/site/plugins/camidev-ephemeride/bootstrap.php'; ?>
+define('SITE_PLUGINS_DIR', __DIR__ . '/plugins');
+```
+
+`__DIR__` désigne le dossier du fichier qui contient cette définition.
+Si `plugins/` se trouve **à côté** de `site/` plutôt que dedans, utiliser
+`dirname(__DIR__) . '/plugins'` depuis ce même fichier. Adapter ce chemin
+à l'arborescence réelle : ce n'est pas une URL. La constante doit être
+définie avant de rendre le gabarit ; ne pas la redéfinir dans chaque vue.
+
+Dans le gabarit, charger le plugin une fois par requête à l'aide de
+cette constante :
+
+```php
+<?php $ephemeride = require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php'; ?>
 ```
 
 Placer ensuite dans les zones du gabarit du site (celles qui existent) :
@@ -73,6 +89,8 @@ Un seul de ces appels renvoie du HTML : celui correspondant à
 `position` dans l'administration. **Par défaut : `header`** (également
 dans l'aperçu livré `public/index.php`). Pour un placement entièrement
 manuel sans choix de position, utiliser `$ephemeride->afficher()`.
+Ces méthodes retournent une chaîne : `<?= ... ?>` l'affiche (ou utiliser
+`echo` dans un bloc PHP) ; un appel sans affichage laisse la zone vide.
 Un site hôte doit appeler explicitement la méthode dans son gabarit :
 aucun plugin PHP ne peut s'insérer automatiquement dans un site inconnu
 sans point d'intégration.
