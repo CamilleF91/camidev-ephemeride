@@ -1,5 +1,9 @@
 # Historique
 
+## 0.3.2 - 2026-12-10
+
+- L'administration repère le jour en cours selon le fuseau configuré et souligne la ligne survolée ou active au clavier.
+
 ## 0.3.1 - 2026-12-10
 
 - Administration plus lisible : onglets de mois adaptatifs, mois actif indiqué, champs et boutons harmonisés et focus clavier visible.

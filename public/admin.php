@@ -101,8 +101,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $connecte = $autoriseHote || !empty($_SESSION['camidev_ephem_connecte']);
-$mois = (int)($_GET['mois'] ?? ($_POST['mois'] ?? date('n')));
-if ($mois < 1 || $mois > 12) $mois = (int)date('n');
+$p = $plugin->parametres();
+$aujourdhui = new DateTimeImmutable('today', new DateTimeZone((string)$p['timezone']));
+$mois = (int)($_GET['mois'] ?? ($_POST['mois'] ?? $aujourdhui->format('n')));
+if ($mois < 1 || $mois > 12) $mois = (int)$aujourdhui->format('n');
 $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 ?><!doctype html>
@@ -147,6 +149,18 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
         .tableau { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 60rem; }
         th, td { padding: .45rem; border-bottom: 1px solid #ddd; text-align: left; }
         td:nth-child(n+4) { text-align: center; } th { white-space: nowrap; }
+        tbody tr:hover td, tbody tr:focus-within td { background: #f5f0f8; }
+        tbody tr.jour-actuel td { background: #f0e6f6; }
+        tbody tr.jour-actuel:hover td, tbody tr.jour-actuel:focus-within td { background: #e9d9f2; }
+        .jour-actuel td:first-child { color: #49375b; font-weight: 700; }
+        .jour-actuel time {
+            display: inline-block;
+            padding: .1rem .4rem;
+            border-radius: .35rem;
+            background: var(--admin-accent);
+            color: #fff;
+        }
+        .jour-actuel small { display: block; font-size: .7rem; }
         .navigation {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
@@ -196,7 +210,6 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
                 <button type="submit">Se déconnecter</button>
             </form>
         <?php endif; ?>
-        <?php $p = $plugin->parametres(); ?>
         <h2>Paramètres</h2>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
@@ -240,9 +253,17 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
                 <thead><tr><th>Jour</th><th>Saint / solennité</th><th>Commentaire / fête</th><th>Fête</th><th>Sainte</th><th>Solennité</th><th>Martyr</th><th>Couleur</th></tr></thead>
                 <tbody>
                 <?php for ($jour = 1; $jour <= cal_days_in_month(CAL_GREGORIAN, $mois, 2024); $jour++):
-                    $r = $parJour[$jour] ?? []; ?>
-                    <tr>
-                        <td><?= $jour ?></td>
+                    $r = $parJour[$jour] ?? [];
+                    $jourActuel = $mois === (int)$aujourdhui->format('n') && $jour === (int)$aujourdhui->format('j'); ?>
+                    <tr<?= $jourActuel ? ' class="jour-actuel"' : '' ?>>
+                        <td>
+                            <?php if ($jourActuel): ?>
+                                <time datetime="<?= $aujourdhui->format('Y-m-d') ?>" aria-current="date"><?= $jour ?></time>
+                                <small>Aujourd'hui</small>
+                            <?php else: ?>
+                                <?= $jour ?>
+                            <?php endif; ?>
+                        </td>
                         <td><input type="text" name="jours[<?= $jour ?>][saint]" value="<?= $h((string)($r['saint'] ?? '')) ?>"></td>
                         <td><input type="text" name="jours[<?= $jour ?>][commentaire]" value="<?= $h((string)($r['commentaire'] ?? '')) ?>"></td>
                         <?php foreach (['est_fete', 'est_sainte', 'solennite', 'est_martyr'] as $champ): ?>
