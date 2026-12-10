@@ -1,5 +1,9 @@
 # Historique
 
+## 0.3.1 - 2026-12-10
+
+- Administration plus lisible : onglets de mois adaptatifs, mois actif indiqué, champs et boutons harmonisés et focus clavier visible.
+
 ## 0.3.0 - 2026-12-10
 
 - Activation de l'administration depuis le bootstrap du site hôte avec une seule méthode.

@@ -113,17 +113,67 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
     <meta name="robots" content="noindex, nofollow">
     <title>CamiDev Éphéméride — administration</title>
     <style>
+        :root { --admin-accent: #714b8b; --admin-accent-hover: #58376d; --admin-border: #d8cedf; }
         body { font: 1rem/1.5 system-ui, sans-serif; color: #242a2b; background: #f5f3ef; margin: 0; }
         main { max-width: 82rem; margin: 2rem auto; padding: 1rem; }
-        h1 { font-family: Georgia, serif; } h2 { margin-top: 2rem; }
+        h1, h2 { font-family: Georgia, serif; } h2 { margin: 2rem 0 .5rem; }
         form { background: #fff; padding: 1rem; border: 1px solid #ddd; border-radius: .5rem; }
-        input, select, button { font: inherit; } input[type="text"] { width: 100%; box-sizing: border-box; }
-        button { cursor: pointer; padding: .4rem .8rem; }
+        input, select, button { font: inherit; }
+        input[type="text"], input[type="password"], select {
+            box-sizing: border-box;
+            padding: .35rem .5rem;
+            border: 1px solid var(--admin-border);
+            border-radius: .35rem;
+            background: #fff;
+            color: inherit;
+        }
+        input[type="text"] { width: 100%; }
+        input[type="checkbox"] { accent-color: var(--admin-accent); }
+        button {
+            cursor: pointer;
+            padding: .45rem .8rem;
+            border: 1px solid var(--admin-accent);
+            border-radius: .4rem;
+            background: var(--admin-accent);
+            color: #fff;
+            font-weight: 600;
+        }
+        button:hover { background: var(--admin-accent-hover); }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--admin-accent);
+            outline-offset: 2px;
+        }
         label { cursor: pointer; } .ligne { display: flex; gap: 1rem; flex-wrap: wrap; margin: .6rem 0; }
         .tableau { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 60rem; }
         th, td { padding: .45rem; border-bottom: 1px solid #ddd; text-align: left; }
         td:nth-child(n+4) { text-align: center; } th { white-space: nowrap; }
-        .navigation a { display: inline-block; margin: .2rem .4rem; }
+        .navigation {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+            gap: .5rem;
+            margin: .8rem 0 1rem;
+        }
+        .navigation a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            min-height: 2.75rem;
+            padding: .45rem .35rem;
+            border: 1px solid var(--admin-border);
+            border-radius: .5rem;
+            background: #fff;
+            color: #49375b;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .navigation a:hover { background: #f1ebf5; border-color: var(--admin-accent); }
+        .navigation a:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+        .navigation a[aria-current="page"] {
+            background: var(--admin-accent);
+            border-color: var(--admin-accent);
+            color: #fff;
+        }
         .message { padding: .6rem; background: #e4f4e6; } .erreur { padding: .6rem; background: #fce5e4; }
     </style>
 </head>
@@ -176,7 +226,9 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
         </form>
         <h2>Calendrier — <?= $h($nomsMois[$mois]) ?></h2>
         <nav class="navigation" aria-label="Choisir un mois">
-            <?php foreach ($nomsMois as $n => $libelle): ?><a href="?mois=<?= $n ?>"><?= $h($libelle) ?></a><?php endforeach; ?>
+            <?php foreach ($nomsMois as $n => $libelle): ?>
+                <a href="?mois=<?= $n ?>" <?= $mois === $n ? 'aria-current="page"' : '' ?>><?= $h($libelle) ?></a>
+            <?php endforeach; ?>
         </nav>
         <?php $parJour = [];
         foreach (Ephemeride::mois($mois) as $r) $parJour[(int)$r['jour']] = $r; ?>
