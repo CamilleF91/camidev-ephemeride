@@ -115,7 +115,8 @@ Apache, ce qui est déconseillé.
 (simple aperçu), `camidev-ephemeride/tools/import-sql.php` (import CLI
 inutile avec le calendrier fourni), `camidev-ephemeride/tests/`,
 `camidev-ephemeride/README.md`, `camidev-ephemeride/CHANGELOG.md`,
-`camidev-ephemeride/LICENSE`, `camidev-ephemeride/VERSION`, `camidev-ephemeride/.gitignore` et
+`camidev-ephemeride/LICENSE`, `camidev-ephemeride/SECURITY.md`,
+`camidev-ephemeride/VERSION`, `camidev-ephemeride/.gitignore` et
 `camidev-ephemeride/.git/` du dépôt.
 Ces fichiers restent dans le dépôt de développement ;
 `camidev-ephemeride/src/Version.php` est nécessaire, mais
