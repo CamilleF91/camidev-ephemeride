@@ -148,7 +148,11 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             outline: 2px solid var(--admin-accent);
             outline-offset: 2px;
         }
-        label { cursor: pointer; } .ligne { display: flex; gap: 1rem; flex-wrap: wrap; margin: .6rem 0; }
+        label { cursor: pointer; }
+        .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .5rem 2rem; margin: .6rem 0; }
+        .reglages-col { display: flex; flex-direction: column; gap: .7rem; }
+        .reglages-col > label { display: flex; flex-direction: column; gap: .25rem; }
+        .reglages-cases > label { flex-direction: row; align-items: center; gap: .5rem; }
         .tableau { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 60rem; }
         th, td { padding: .45rem; border-bottom: 1px solid #ddd; text-align: left; }
         td:nth-child(n+4) { text-align: center; } th { white-space: nowrap; }
@@ -223,27 +227,29 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
         <form method="post">
             <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
             <input type="hidden" name="action" value="settings">
-            <div class="ligne">
-                <label><input type="checkbox" name="enabled" <?= $p['enabled'] ? 'checked' : '' ?>> Activer l'affichage</label>
-                <label><input type="checkbox" name="show_commentaire" <?= $p['show_commentaire'] ? 'checked' : '' ?>> Afficher les commentaires de fête</label>
-                <label><input type="checkbox" name="verifier_mises_a_jour" <?= !empty($p['verifier_mises_a_jour']) ? 'checked' : '' ?>> Avertir des nouvelles versions</label>
-            </div>
-            <div class="ligne">
-                <label>Fuseau horaire <input type="text" name="timezone" value="<?= $h((string)$p['timezone']) ?>" required></label>
-                <label>Emplacement
-                    <select name="position">
-                        <?php foreach (\CamiDev\Ephemeride\Plugin::POSITIONS as $val => $libelle): ?>
-                            <option value="<?= $val ?>" <?= $p['position'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
-                <label>Format du commentaire
-                    <select name="display_format">
-                        <?php foreach ([0 => 'Masqué', 1 => 'À la ligne', 2 => 'Séparé du saint'] as $val => $libelle): ?>
-                            <option value="<?= $val ?>" <?= (int)$p['display_format'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
+            <div class="reglages">
+                <div class="reglages-col">
+                    <label>Emplacement
+                        <select name="position">
+                            <?php foreach (\CamiDev\Ephemeride\Plugin::POSITIONS as $val => $libelle): ?>
+                                <option value="<?= $val ?>" <?= $p['position'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Format du commentaire
+                        <select name="display_format">
+                            <?php foreach ([0 => 'Masqué', 1 => 'À la ligne', 2 => 'Séparé du saint'] as $val => $libelle): ?>
+                                <option value="<?= $val ?>" <?= (int)$p['display_format'] === $val ? 'selected' : '' ?>><?= $h($libelle) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Fuseau horaire <input type="text" name="timezone" value="<?= $h((string)$p['timezone']) ?>" required></label>
+                </div>
+                <div class="reglages-col reglages-cases">
+                    <label><input type="checkbox" name="enabled" <?= $p['enabled'] ? 'checked' : '' ?>> Activer l'affichage</label>
+                    <label><input type="checkbox" name="show_commentaire" <?= $p['show_commentaire'] ? 'checked' : '' ?>> Afficher les commentaires de fête</label>
+                    <label><input type="checkbox" name="verifier_mises_a_jour" <?= !empty($p['verifier_mises_a_jour']) ? 'checked' : '' ?>> Avertir des nouvelles versions</label>
+                </div>
             </div>
             <button type="submit">Enregistrer les paramètres</button>
         </form>
