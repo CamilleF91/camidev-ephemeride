@@ -1,4 +1,5 @@
 data/*.lock
 data/.camidev-ephem-*
+data/maj-disponible.json
 .env
 *.log
