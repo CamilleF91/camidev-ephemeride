@@ -1,5 +1,11 @@
 # Historique
 
+## 0.4.0 - 2026-12-11
+
+- L'administration signale les nouvelles versions publiées sur le dépôt
+  (comparaison quotidienne mise en cache, échec silencieux, case
+  « Avertir des nouvelles versions » pour désactiver).
+
 ## 0.3.2 - 2026-12-10
 
 - L'administration repère le jour en cours selon le fuseau configuré et souligne la ligne survolée ou active au clavier.

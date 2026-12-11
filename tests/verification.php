@@ -92,8 +92,22 @@ try {
         'Ste Brigitte, St Ignace', '<b>fête</b>', 1);
     verifier(str_contains(Ephemeride::saintDuJour(2), 'Sainte Brigitte et Saint Ignace'), 'API saintDuJour : multi-saints.');
     verifier(str_contains(Ephemeride::saintDuJour(2), '&lt;b&gt;fête&lt;/b&gt;'), 'API saintDuJour : échappement.');
+    $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 2, 'verifier_mises_a_jour' => true]);
+    verifier($test->majDisponible(static fn (): ?string => '9.9.9') === '9.9.9', 'Nouvelle version signalée.');
+    verifier($test->majDisponible(static fn (): ?string => '8.8.8') === '9.9.9', 'Le cache doit éviter un second appel.');
+    unlink($dossier . '/maj-disponible.json');
+    verifier($test->majDisponible(static fn (): ?string => Version::NUMBER) === null, 'Version courante sans alerte.');
+    unlink($dossier . '/maj-disponible.json');
+    verifier($test->majDisponible(static fn (): ?string => 'reponse-invalide') === null, 'Réponse distante invalide ignorée.');
+    $test->enregistrerParametres(['enabled' => true, 'timezone' => 'Europe/Paris', 'display_format' => 2, 'verifier_mises_a_jour' => false]);
+    $appele = false;
+    verifier($test->majDisponible(static function () use (&$appele): ?string {
+        $appele = true;
+        return '9.9.9';
+    }) === null, 'Aucune alerte quand le contrôle est désactivé.');
+    verifier(!$appele, 'Aucun appel réseau quand le contrôle est désactivé.');
 } finally {
-    foreach (['jours.json', 'jours.json.lock', 'parametres.json', 'parametres.json.lock'] as $nom) {
+    foreach (['jours.json', 'jours.json.lock', 'parametres.json', 'parametres.json.lock', 'maj-disponible.json'] as $nom) {
         if (is_file($dossier . '/' . $nom)) unlink($dossier . '/' . $nom);
     }
     rmdir($dossier);

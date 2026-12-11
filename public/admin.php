@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 use CamiDev\Ephemeride\Ephemeride;
 use CamiDev\Ephemeride\Liturgie;
+use CamiDev\Ephemeride\Plugin;
 use CamiDev\Ephemeride\Version;
 
 /** @var \CamiDev\Ephemeride\Plugin $plugin */
@@ -74,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'display_format' => (int)($_POST['display_format'] ?? 2),
                     'show_commentaire' => isset($_POST['show_commentaire']),
                     'position' => (string)($_POST['position'] ?? ''),
+                    'verifier_mises_a_jour' => isset($_POST['verifier_mises_a_jour']),
                 ]);
                 $message = 'Paramètres enregistrés.';
             } elseif ($action === 'month') {
@@ -102,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $connecte = $autoriseHote || !empty($_SESSION['camidev_ephem_connecte']);
 $p = $plugin->parametres();
+$maj = $connecte ? $plugin->majDisponible() : null;
 $aujourdhui = new DateTimeImmutable('today', new DateTimeZone((string)$p['timezone']));
 $mois = (int)($_GET['mois'] ?? ($_POST['mois'] ?? $aujourdhui->format('n')));
 if ($mois < 1 || $mois > 12) $mois = (int)$aujourdhui->format('n');
@@ -189,6 +192,8 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             color: #fff;
         }
         .message { padding: .6rem; background: #e4f4e6; } .erreur { padding: .6rem; background: #fce5e4; }
+        .maj { padding: .6rem .8rem; background: #fdf3d7; border: 1px solid #e6d49b; border-radius: .4rem; }
+        .maj a { color: var(--admin-accent); }
     </style>
 </head>
 <body><main>
@@ -203,6 +208,10 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             <button type="submit">Se connecter</button>
         </form>
     <?php else: ?>
+        <?php if ($maj !== null): ?>
+            <p class="maj">Nouvelle version <strong><?= $h($maj) ?></strong> disponible (installée : <?= $h(Version::NUMBER) ?>) —
+                <a href="<?= $h(Plugin::URL_RELEASES) ?>" target="_blank" rel="noopener">notes de version</a></p>
+        <?php endif; ?>
         <?php if (!$autoriseHote): ?>
             <form method="post">
                 <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
@@ -217,6 +226,7 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             <div class="ligne">
                 <label><input type="checkbox" name="enabled" <?= $p['enabled'] ? 'checked' : '' ?>> Activer l'affichage</label>
                 <label><input type="checkbox" name="show_commentaire" <?= $p['show_commentaire'] ? 'checked' : '' ?>> Afficher les commentaires de fête</label>
+                <label><input type="checkbox" name="verifier_mises_a_jour" <?= !empty($p['verifier_mises_a_jour']) ? 'checked' : '' ?>> Avertir des nouvelles versions</label>
             </div>
             <div class="ligne">
                 <label>Fuseau horaire <input type="text" name="timezone" value="<?= $h((string)$p['timezone']) ?>" required></label>

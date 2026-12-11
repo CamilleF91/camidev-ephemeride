@@ -19,6 +19,10 @@ final class Plugin
         'sidebar' => 'Barre latérale',
         'footer' => 'Pied de page',
     ];
+    public const URL_RELEASES = 'https://github.com/CamilleF91/camidev-ephemeride/releases';
+    private const URL_VERSION = 'https://raw.githubusercontent.com/CamilleF91/camidev-ephemeride/main/VERSION';
+    private const MAJ_TTL = 86400;
+    private const MAJ_TTL_ECHEC = 3600;
 
     private Fichier $parametres;
     private string $dossierDonnees;
@@ -38,6 +42,7 @@ final class Plugin
             'display_format' => 2,
             'show_commentaire' => true,
             'position' => 'header',
+            'verifier_mises_a_jour' => true,
         ], $this->parametres->lire());
     }
 
@@ -57,9 +62,46 @@ final class Plugin
             'display_format' => min(2, max(0, (int)($options['display_format'] ?? 2))),
             'show_commentaire' => !empty($options['show_commentaire']),
             'position' => $position,
+            'verifier_mises_a_jour' => !empty($options['verifier_mises_a_jour']),
         ];
         $this->parametres->modifier(static fn (array $ancien): array => array_merge($ancien, $valides));
         Ephemeride::configurer($this->dossierDonnees . '/jours.json', $valides['timezone']);
+    }
+
+    /**
+     * Version plus récente publiée sur le dépôt, ou null. Résultat mis en
+     * cache 24 h dans data/ (1 h en cas d'échec) ; appel réseau au plus
+     * quotidien, uniquement depuis l'administration.
+     *
+     * @param null|callable():?string $recuperer Source injectable pour les tests.
+     * @since 0.4.0
+     */
+    public function majDisponible(?callable $recuperer = null): ?string
+    {
+        if (empty($this->parametres()['verifier_mises_a_jour'])) return null;
+        $cache = $this->dossierDonnees . '/maj-disponible.json';
+        $etat = is_file($cache) ? json_decode((string)file_get_contents($cache), true) : null;
+        if (!is_array($etat) || (time() - (int)($etat['ts'] ?? 0)) > self::MAJ_TTL) {
+            $version = $recuperer !== null ? $recuperer() : $this->versionDistante();
+            $etat = [
+                'ts' => $version === null ? time() - self::MAJ_TTL + self::MAJ_TTL_ECHEC : time(),
+                'version' => $version,
+            ];
+            @file_put_contents($cache, json_encode($etat));
+        }
+        $distante = (string)($etat['version'] ?? '');
+        return $distante !== '' && version_compare($distante, Version::NUMBER, '>') ? $distante : null;
+    }
+
+    private function versionDistante(): ?string
+    {
+        $contexte = stream_context_create(['http' => [
+            'timeout' => 3,
+            'user_agent' => 'camidev-ephemeride/' . Version::NUMBER,
+        ]]);
+        $brut = @file_get_contents(self::URL_VERSION, false, $contexte);
+        $v = is_string($brut) ? trim($brut) : '';
+        return preg_match('/^\d+\.\d+\.\d+/', $v) === 1 ? $v : null;
     }
 
     /**
