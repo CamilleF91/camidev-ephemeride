@@ -1,5 +1,10 @@
 # Historique
 
+## 0.4.1 - 2026-12-11
+
+- Paramètres d'administration répartis en deux colonnes ; messages de
+  confirmation masqués automatiquement après quelques secondes.
+
 ## 0.4.0 - 2026-12-11
 
 - L'administration signale les nouvelles versions publiées sur le dépôt

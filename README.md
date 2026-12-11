@@ -1,7 +1,7 @@
 # CamiDev Éphéméride
 
 Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune
-base SQL ni framework requis. Version actuelle : **0.4.0** (voir
+base SQL ni framework requis. Version actuelle : **0.4.1** (voir
 `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et
 `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble).
 Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.

@@ -196,6 +196,7 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             color: #fff;
         }
         .message { padding: .6rem; background: #e4f4e6; } .erreur { padding: .6rem; background: #fce5e4; }
+        .message-masque { opacity: 0; transition: opacity .4s; }
         .maj { padding: .6rem .8rem; background: #fdf3d7; border: 1px solid #e6d49b; border-radius: .4rem; }
         .maj a { color: var(--admin-accent); }
     </style>
@@ -298,4 +299,18 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             <p><button type="submit">Enregistrer le mois</button></p>
         </form>
     <?php endif; ?>
+    <script>
+        // Messages de confirmation : masquage progressif après 4 s
+        // (erreurs et bandeau de mise à jour conservés).
+        (function () {
+            var messages = document.querySelectorAll('.message');
+            if (messages.length === 0) return;
+            setTimeout(function () {
+                messages.forEach(function (m) {
+                    m.classList.add('message-masque');
+                    setTimeout(function () { m.remove(); }, 400);
+                });
+            }, 4000);
+        })();
+    </script>
 </main></body></html>
