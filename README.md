@@ -51,6 +51,21 @@ site/
         camidev-ephemeride.css    <- copie de la feuille du plugin
 ```
 
+Parcours d'une requête une fois les deux directives placées dans `site/bootstrap.php` :
+
+```mermaid
+flowchart TD
+    R["Requête HTTP"] --> B["site/bootstrap.php<br/>SITE_PLUGINS_DIR + servirAdministration"]
+    B --> Q{"URL = /admin/ephemeride ?"}
+    Q -- "oui" --> A{"callback : administrateur ?"}
+    A -- "non" --> X["HTTP 403 ou redirection vers la connexion"]
+    A -- "oui" --> AD["camidev-ephemeride/public/admin.php<br/>(page autonome, GET et POST)"]
+    Q -- "non" --> RT["Routeur du site hôte"]
+    RT --> L["Gabarit : require bootstrap.php<br/>puis echo afficherPour(position)"]
+    L --> W["Widget HTML dans la page"]
+    L -.-> C["assets/css/camidev-ephemeride.css<br/>(lié dans le head)"]
+```
+
 **À transférer dans `site/plugins/camidev-ephemeride/` pour afficher et administrer le calendrier (chemins de la liste relatifs à ce dossier) :**
 
 ```text
