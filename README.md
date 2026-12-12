@@ -1,5 +1,7 @@
 # CamiDev Éphéméride
 
+[![Tests](https://github.com/CamilleF91/camidev-ephemeride/actions/workflows/tests.yml/badge.svg)](https://github.com/CamilleF91/camidev-ephemeride/actions/workflows/tests.yml)
+
 Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune base SQL ni framework requis. Version actuelle : **0.4.1** (voir `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble). Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
 
 Dans ce guide, `camidev-ephemeride/` désigne le dossier racine du plugin une fois installé (par exemple `site/plugins/camidev-ephemeride/`), et non un sous-dossier à créer à l'intérieur du dépôt.
