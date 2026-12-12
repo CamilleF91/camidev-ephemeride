@@ -166,6 +166,8 @@ Un seul de ces appels renvoie du HTML : celui correspondant à `position` dans l
 
 La sortie affiche date française, saint, fête fixe ou mobile si présente et couleur calculée (priorité : couleur éditoriale > fête mobile > martyr > couleur du temps). Le commentaire est échappé comme texte ; le balisage CSS est préfixé `camidev-ephem-`. L'API métier est disponible dans `CamiDev\Ephemeride\Ephemeride` (`duJour`, `mois`, `tous`, `updateJour`, `updateMois`, `saintDuJour`) et `CamiDev\Ephemeride\Liturgie` (`couleurDuJour`, `couleurTemps`, `feteDuJour`).
 
+Le calcul liturgique est autonome et n'attend pas que l'administrateur saisisse chaque fête : la date de Pâques est déterminée par le comput (`easter_days`), et les fêtes qui en dépendent en sont déduites chaque année — Cendres, Rameaux, Jeudi/Vendredi/Samedi saints, Ascension, Pentecôte, Trinité, Fête-Dieu, Sacré-Cœur — auxquelles s'ajoutent Épiphanie et Christ-Roi calculés par dimanche, et les solennités fixes (Sainte Marie Mère de Dieu, Annonciation, Assomption, Nativité de la Vierge, Croix Glorieuse, Toussaint, Noël). La couleur du jour applique la priorité : saisie éditoriale dans le calendrier > octave de Pâques > fête mobile > Épiphanie/Christ-Roi > martyr (rouge) > couleur du temps, celle-ci donnant Carême et Avent en violet, le rose aux 3e et 4e dimanches respectifs (Laetare et Gaudete), le blanc du temps pascal et le vert du temps ordinaire.
+
 Pour afficher une date précise (test ou prévisualisation) :
 
 ```php
