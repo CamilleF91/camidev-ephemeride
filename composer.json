@@ -1,0 +1,35 @@
+{
+    "name": "camidev/ephemeride",
+    "description": "Plugin PHP autonome d'éphéméride : saints du jour, comput pascal et couleurs liturgiques calculées, administration intégrée au site hôte.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "ephemeride",
+        "saints",
+        "liturgical-calendar",
+        "calendar",
+        "french"
+    ],
+    "homepage": "https://github.com/CamilleF91/camidev-ephemeride",
+    "support": {
+        "issues": "https://github.com/CamilleF91/camidev-ephemeride/issues",
+        "source": "https://github.com/CamilleF91/camidev-ephemeride"
+    },
+    "authors": [
+        {
+            "name": "Camille F. (CamiDev)",
+            "homepage": "https://github.com/CamilleF91"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "ext-calendar": "*",
+        "ext-intl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "CamiDev\\Ephemeride\\": "src/"
+        }
+    }
+}
