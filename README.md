@@ -40,16 +40,16 @@ flowchart TB
     subgraph S["site /"]
         BOOT["bootstrap.php"]
         subgraph P["plugins /"]
-            subgraph E["camidev-ephemeride / — fichiers nécessaires"]
+            subgraph E["camidev-ephemeride / (fichiers nécessaires)"]
                 BS["bootstrap.php"]
                 DAT["data /"]
                 SRC["src /"]
-                subgraph PUB1["public / — plugin"]
+                subgraph PUB1["public / (plugin)"]
                     ADM["admin.php"]
                 end
             end
         end
-        subgraph DOC["public / — DocumentRoot du site"]
+        subgraph DOC["public / (DocumentRoot du site)"]
             subgraph ASS["assets / css /"]
                 CSS["camidev-ephemeride.css"]
             end
