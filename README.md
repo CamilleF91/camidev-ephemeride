@@ -33,22 +33,32 @@ Les exemples de chemins, les fichiers exacts à transférer et les deux modes d'
 
 ## Intégration à un site PHP
 
-Exemple si **le DocumentRoot du site hôte est `site/public/`** :
+Exemple si **le DocumentRoot du site hôte est `site/public/`** — en vert, la zone accessible par le Web ; en rouge, ce qui doit rester privé :
 
-```text
-site/
-  bootstrap.php                  <- amorçage du site hôte (exemple)
-  plugins/
-    camidev-ephemeride/           <- fichiers nécessaires, hors accès web
-      bootstrap.php
-      data/                        <- jours.json et parametres.json
-      src/
-      public/
-        admin.php                  <- appelé depuis le bootstrap du site
-  public/                         <- DocumentRoot du site hôte
-    assets/
-      css/
-        camidev-ephemeride.css    <- copie de la feuille du plugin
+```mermaid
+flowchart TB
+    subgraph S["site /"]
+        BOOT["bootstrap.php — amorçage du site hôte"]
+        subgraph P["plugins /"]
+            subgraph E["camidev-ephemeride / — fichiers nécessaires"]
+                BS["bootstrap.php"]
+                DAT["data / — jours.json, parametres.json"]
+                SRC["src /"]
+                subgraph PUB1["public /"]
+                    ADM["admin.php — chargé depuis le bootstrap du site"]
+                end
+            end
+        end
+        subgraph DOC["public / — DocumentRoot"]
+            subgraph ASS["assets / css /"]
+                CSS["camidev-ephemeride.css — copie de la feuille du plugin"]
+            end
+        end
+    end
+    classDef prive fill:#fdecec,stroke:#b04a4a,color:#5a2323;
+    classDef web fill:#e6f2e6,stroke:#4a7a4a,color:#1f441f;
+    class BOOT,P,E,BS,DAT,SRC,PUB1,ADM prive;
+    class DOC,ASS,CSS web;
 ```
 
 Parcours d'une requête une fois les deux directives placées dans `site/bootstrap.php` :
