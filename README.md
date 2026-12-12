@@ -38,20 +38,20 @@ Exemple si **le DocumentRoot du site hôte est `site/public/`** — en vert, la 
 ```mermaid
 flowchart TB
     subgraph S["site /"]
-        BOOT["bootstrap.php — amorçage du site hôte"]
+        BOOT["bootstrap.php"]
         subgraph P["plugins /"]
             subgraph E["camidev-ephemeride / — fichiers nécessaires"]
                 BS["bootstrap.php"]
-                DAT["data / — jours.json, parametres.json"]
+                DAT["data /"]
                 SRC["src /"]
-                subgraph PUB1["public /"]
-                    ADM["admin.php — chargé depuis le bootstrap du site"]
+                subgraph PUB1["public / — plugin"]
+                    ADM["admin.php"]
                 end
             end
         end
-        subgraph DOC["public / — DocumentRoot"]
+        subgraph DOC["public / — DocumentRoot du site"]
             subgraph ASS["assets / css /"]
-                CSS["camidev-ephemeride.css — copie de la feuille du plugin"]
+                CSS["camidev-ephemeride.css"]
             end
         end
     end
@@ -60,6 +60,8 @@ flowchart TB
     class BOOT,P,E,BS,DAT,SRC,PUB1,ADM prive;
     class DOC,ASS,CSS web;
 ```
+
+Le `bootstrap.php` du site définit `SITE_PLUGINS_DIR` et active l'administration ; `data/` contient `jours.json` et `parametres.json` ; `admin.php` est chargé par le bootstrap du site, pas par une URL ; `camidev-ephemeride.css` est la copie de la feuille du plugin, liée dans le `head` du gabarit.
 
 Parcours d'une requête une fois les deux directives placées dans `site/bootstrap.php` :
 
