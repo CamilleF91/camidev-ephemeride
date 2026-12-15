@@ -66,3 +66,19 @@ camidev_ephemeride_integrer(static function (): bool {
  * Ajouter un lien « Éphéméride » vers l'URL /admin/ephemeride selon le
  * mécanisme de menus du site hôte. Aucun lien n'est créé automatiquement.
  * ======================================================================= */
+
+/* ==========================================================================
+ * BLOC 5 — site SANS contrôleur frontal (non-MVC), optionnel
+ * La route /admin/ephemeride suppose que la requête atteigne le fichier
+ * commun qui charge integration.php. Sur un site où chaque page est un
+ * .php séparé sans réécriture d'URL, cette URL retournerait 404 avant
+ * d'exécuter PHP. Alternative universelle : un fichier RÉEL dont l'URL
+ * est joignable directement — créer site/public/admin/ephemeride.php
+ * (l'URL devient /admin/ephemeride.php) avec ce contenu :
+ * ======================================================================= */
+
+// Contenu de site/public/admin/ephemeride.php :
+$camidevEphemerideAdminAutorise = static function (): bool {
+    return votreControleAdmin(); // même contrôle admin que le BLOC 1
+};
+require dirname(__DIR__, 2) . '/plugins/camidev-ephemeride/public/admin.php';

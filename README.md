@@ -174,6 +174,13 @@ Si une mise à jour du site écrase son `bootstrap.php` ou ses gabarits, les fra
 2. Re-copier le `<link>` CSS (BLOC 2) et les appels `afficherPour` (BLOC 3) dans les gabarits concernés, s'ils ont aussi été remplacés.
 3. Ouvrir `/admin/ephemeride` : le panneau « Intégration » en bas de page confirme l'état du plugin (PHP, extensions, `data/` inscriptible, calendrier chargé).
 
+### Site sans contrôleur frontal (non-MVC)
+
+Le plugin ne dépend d'aucun framework : le widget fonctionne sur tout site PHP — `require` de `integration.php` dans un fichier commun chargé à chaque page, puis `camidev_ephemeride()->afficherPour(...)` dans les gabarits. En revanche, la route `/admin/ephemeride` suppose que la requête atteigne ce fichier commun ; sur un site où chaque page est un `.php` séparé, sans réécriture d'URL, Apache retournerait 404 avant même d'exécuter PHP. Deux alternatives universelles :
+
+- **Fichier réel à une URL réelle** (BLOC 5 de `integration-extrait.php`) : créer `site/public/admin/ephemeride.php`, qui définit le même callback d'accès et requiert `camidev-ephemeride/public/admin.php`. L'URL devient `/admin/ephemeride.php` — aucune réécriture, aucun routeur, aucun bootstrap commun requis.
+- **Mode autonome** : `CAMIDEV_EPHEMERIDE_ADMIN_PASSWORD_HASH` (voir « Administration »), la page gérant alors son propre login.
+
 ## Administration
 
 `camidev-ephemeride/public/admin.php` permet de corriger les jours et fêtes qui changent d'une année à l'autre. Après la configuration du bootstrap hôte ci-dessus, l'ouvrir à l'URL `/admin/ephemeride` du site avec un compte administrateur. Le callback vérifie les droits du site et peut rediriger un visiteur vers sa connexion. Aucun second mot de passe n'est nécessaire avec ce mode d'accès.
