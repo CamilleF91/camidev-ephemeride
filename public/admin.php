@@ -105,6 +105,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $connecte = $autoriseHote || !empty($_SESSION['camidev_ephem_connecte']);
 $p = $plugin->parametres();
 $maj = $connecte ? $plugin->majDisponible() : null;
+$diagnostic = [
+    'PHP ' . PHP_VERSION . ' (≥ 8.2 requis)' => version_compare(PHP_VERSION, '8.2.0', '>='),
+    'Extensions calendar, intl, json' => extension_loaded('calendar') && extension_loaded('intl') && extension_loaded('json'),
+    'Dossier data/ inscriptible' => is_writable(dirname(__DIR__) . '/data'),
+    'Calendrier chargé (365 jours)' => count(Ephemeride::tous()) === 365,
+];
 $aujourdhui = new DateTimeImmutable('today', new DateTimeZone((string)$p['timezone']));
 $mois = (int)($_GET['mois'] ?? ($_POST['mois'] ?? $aujourdhui->format('n')));
 if ($mois < 1 || $mois > 12) $mois = (int)$aujourdhui->format('n');
@@ -199,6 +205,10 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
         .message-masque { opacity: 0; transition: opacity .4s; }
         .maj { padding: .6rem .8rem; background: #fdf3d7; border: 1px solid #e6d49b; border-radius: .4rem; }
         .maj a { color: var(--admin-accent); }
+        .diag { list-style: none; padding: 0; margin: .4rem 0 .8rem; columns: 2 auto; column-width: 18rem; }
+        .diag li::before { content: "✗"; color: #b3261e; font-weight: 700; margin-right: .4rem; }
+        .diag li.diag-ok::before { content: "✓"; color: #1e7a32; }
+        .diag-note { font-size: .9rem; color: #5a5350; }
     </style>
 </head>
 <body><main>
@@ -298,6 +308,15 @@ $nomsMois = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             </table></div>
             <p><button type="submit">Enregistrer le mois</button></p>
         </form>
+        <h2>Intégration</h2>
+        <ul class="diag">
+            <?php foreach ($diagnostic as $libelle => $ok): ?>
+                <li class="<?= $ok ? 'diag-ok' : '' ?>"><?= $h($libelle) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <p class="diag-note">Intégration hôte : <code>SITE_PLUGINS_DIR</code> <?= defined('SITE_PLUGINS_DIR') ? 'défini — ' . $h((string)SITE_PLUGINS_DIR) : 'non défini (chemin déduit du plugin ou mode autonome)' ?>.
+            Si cette page répondait 404 après une mise à jour du site, le bloc d'intégration aurait été écrasé : re-copier les fragments de
+            <code>camidev-ephemeride/integration-extrait.php</code> dans le bootstrap et les gabarits de l'hôte.</p>
     <?php endif; ?>
     <script>
         // Messages de confirmation : masquage progressif après 4 s

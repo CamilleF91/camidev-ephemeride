@@ -1,5 +1,11 @@
 # Historique
 
+## 0.5.0 - 2026-12-15
+
+- Nouveau point d'intégration unique `integration.php` : une ligne à placer dans le bootstrap hôte, `SITE_PLUGINS_DIR` déduit automatiquement, instance partagée `camidev_ephemeride()` et activation de l'administration par `camidev_ephemeride_integrer()`.
+- `integration-extrait.php` regroupe tous les fragments à recopier côté hôte après une mise à jour du site qui écrase ses fichiers.
+- Panneau « Intégration » en pied de l'administration : état PHP, extensions, droits de `data/` et calendrier chargé.
+
 ## 0.4.1 - 2026-12-11
 
 - Paramètres d'administration répartis en deux colonnes ; messages de confirmation masqués automatiquement après quelques secondes.

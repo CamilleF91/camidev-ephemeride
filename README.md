@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/CamilleF91/camidev-ephemeride/actions/workflows/tests.yml/badge.svg)](https://github.com/CamilleF91/camidev-ephemeride/actions/workflows/tests.yml)
 
-Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune base SQL ni framework requis. Version actuelle : **0.4.1** (voir `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble). Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
+Plugin PHP autonome CamiDev pour afficher l'éphéméride du jour. Aucune base SQL ni framework requis. Version actuelle : **0.5.0** (voir `camidev-ephemeride/VERSION`, `camidev-ephemeride/src/Version.php` et `camidev-ephemeride/CHANGELOG.md` ; les trois sont à mettre à jour ensemble). Nom conseillé pour le dépôt GitHub : `camidev-ephemeride`.
 
 Dans ce guide, `camidev-ephemeride/` désigne le dossier racine du plugin une fois installé (par exemple `site/plugins/camidev-ephemeride/`), et non un sous-dossier à créer à l'intérieur du dépôt.
 
@@ -25,11 +25,10 @@ Distribué sous licence **MIT** : voir `camidev-ephemeride/LICENSE`.
 
 1. Vérifier que le site hôte utilise PHP 8.2+ avec `calendar`, `intl` et `json`.
 2. Transférer les fichiers listés ci-dessous dans un dossier de plugin privé, sans fusionner `camidev-ephemeride/data/` et `camidev-ephemeride/public/` avec les dossiers du site.
-3. Définir `SITE_PLUGINS_DIR` une fois dans l'amorçage du site hôte, avant le rendu des vues ; elle désigne le **dossier parent** du plugin sur le disque, pas une URL.
+3. Coller à la fin de l'amorçage du site hôte (**après la session, avant le routeur**) les deux lignes du BLOC 1 de `camidev-ephemeride/integration-extrait.php` : `require .../integration.php` puis `camidev_ephemeride_integrer(votreControleAdmin)`.
 4. Copier le CSS du plugin dans les assets publics et ajouter son lien dans le `<head>` du site.
-5. Charger `camidev-ephemeride/bootstrap.php` avec cette constante, puis afficher le résultat de `afficherPour('header')` avec `echo` ou `<?= ... ?>`.
-6. Dans le même amorçage, **après la session du site**, appeler `servirAdministration('/admin/ephemeride', ...)` avec son contrôle d'accès admin ; rendre `camidev-ephemeride/data/` inscriptible par PHP. Aucun contrôleur ni route GET/POST supplémentaire n'est nécessaire.
-7. Vérifier la page publique, le CSS et l'URL `/admin/ephemeride` ; sauvegarder les JSON avant toute mise à jour ou correction.
+5. Dans le gabarit, afficher `camidev_ephemeride()->afficherPour('header')` sous sa forme tolérante (BLOC 3 de l'extrait) ; rendre `camidev-ephemeride/data/` inscriptible par PHP. Aucun contrôleur ni route GET/POST supplémentaire n'est nécessaire.
+6. Vérifier la page publique, le CSS, l'URL `/admin/ephemeride` et le panneau « Intégration » en bas de l'administration ; sauvegarder les JSON avant toute mise à jour ou correction.
 
 Les exemples de chemins, les fichiers exacts à transférer et les deux modes d'authentification admin sont détaillés dans les sections suivantes. Aucune base SQL n'est requise.
 
@@ -44,6 +43,7 @@ flowchart TB
         subgraph P["plugins /"]
             subgraph E["camidev-ephemeride / (fichiers nécessaires)"]
                 BS["bootstrap.php"]
+                INT["integration.php"]
                 DAT["data /"]
                 SRC["src /"]
                 subgraph PUB1["public / (plugin)"]
@@ -59,23 +59,23 @@ flowchart TB
     end
     classDef prive fill:#fdecec,stroke:#b04a4a,color:#5a2323;
     classDef web fill:#e6f2e6,stroke:#4a7a4a,color:#1f441f;
-    class BOOT,P,E,BS,DAT,SRC,PUB1,ADM prive;
+    class BOOT,P,E,BS,INT,DAT,SRC,PUB1,ADM prive;
     class DOC,ASS,CSS web;
 ```
 
-Le `bootstrap.php` du site définit `SITE_PLUGINS_DIR` et active l'administration ; `data/` contient `jours.json` et `parametres.json` ; `admin.php` est chargé par le bootstrap du site, pas par une URL ; `camidev-ephemeride.css` est la copie de la feuille du plugin, liée dans le `head` du gabarit.
+Le `bootstrap.php` du site charge `integration.php` (qui déduit `SITE_PLUGINS_DIR` lui-même) puis `camidev_ephemeride_integrer()` active l'administration ; `data/` contient `jours.json` et `parametres.json` ; `admin.php` est chargé par le bootstrap du site, pas par une URL ; `camidev-ephemeride.css` est la copie de la feuille du plugin, liée dans le `head` du gabarit.
 
-Parcours d'une requête une fois les deux directives placées dans `site/bootstrap.php` :
+Parcours d'une requête une fois le bloc d'intégration placé dans `site/bootstrap.php` :
 
 ```mermaid
 flowchart TD
-    R["Requête HTTP"] --> B["site/bootstrap.php<br/>SITE_PLUGINS_DIR + servirAdministration"]
+    R["Requête HTTP"] --> B["site/bootstrap.php<br/>require integration.php<br/>+ camidev_ephemeride_integrer(callback)"]
     B --> Q{"URL = /admin/ephemeride ?"}
     Q -- "oui" --> A{"callback : administrateur ?"}
     A -- "non" --> X["HTTP 403 ou redirection vers la connexion"]
     A -- "oui" --> AD["camidev-ephemeride/public/admin.php<br/>(page autonome, GET et POST)"]
     Q -- "non" --> RT["Routeur du site hôte"]
-    RT --> L["Gabarit : require bootstrap.php<br/>puis echo afficherPour(position)"]
+    RT --> L["Gabarit : camidev_ephemeride()<br/>-> afficherPour(position)"]
     L --> W["Widget HTML dans la page"]
     L -.-> C["assets/css/camidev-ephemeride.css<br/>(lié dans le head)"]
 ```
@@ -84,6 +84,8 @@ flowchart TD
 
 ```text
 bootstrap.php
+integration.php
+integration-extrait.php
 src/Ephemeride.php
 src/Fichier.php
 src/Liturgie.php
@@ -110,26 +112,20 @@ Dans le dépôt du plugin, `camidev-ephemeride/public/` et `camidev-ephemeride/d
 
 ### Configuration du bootstrap hôte
 
-Dans `site/bootstrap.php`, chargé avant le routeur et les vues, définir **une seule fois** le chemin disque du dossier **parent** `plugins/` :
+**À la fin de `site/bootstrap.php`, après l'ouverture de la session du site et avant le routeur et toute sortie HTML**, deux lignes suffisent — elles figurent aussi dans le BLOC 1 de `camidev-ephemeride/integration-extrait.php`, prêt à coller :
 
 ```php
-define('SITE_PLUGINS_DIR', __DIR__ . '/plugins');
+require __DIR__ . '/plugins/camidev-ephemeride/integration.php';
+camidev_ephemeride_integrer(static function (): bool {
+    // Contrôle du site hôte : session + rôle administrateur.
+    // Peut aussi rediriger vers la connexion ou stopper l'accès.
+    return votreUtilisateurEstAdmin();
+});
 ```
 
-`__DIR__` désigne le dossier du fichier qui contient cette définition. Ici, la constante vaut le chemin disque absolu vers `site/plugins` ; le nom `/camidev-ephemeride` est ajouté aux appels ci-dessous. Ne pas inclure ce nom dans la constante, sinon il serait répété. Si `plugins/` se trouve **à côté** de `site/` plutôt que dedans, utiliser `dirname(__DIR__) . '/plugins'` depuis ce même fichier. Adapter ce chemin à l'arborescence réelle : ce n'est **pas une URL**. La constante doit être définie avant les appels suivants ; ne pas la redéfinir dans chaque vue.
+`integration.php` charge les classes du plugin et définit `SITE_PLUGINS_DIR` au dossier parent du plugin si l'hôte ne l'a pas déjà fait : rien à calculer à la main, seul le chemin du `require` est à adapter si `plugins/` n'est pas à côté du bootstrap. `camidev_ephemeride_integrer()` enregistre la route `/admin/ephemeride` (GET et POST) ; sans cet appel, l'URL n'existe pas et l'accès reste fermé par défaut. Les autres requêtes continuent vers le routeur du site ; il n'y a ni contrôleur ni route à créer. Le contrôle d'accès doit être effectué **avant** de retourner `true` : si le callback retourne `false`, l'accès est refusé (HTTP 403).
 
-**À la fin de ce même bootstrap, après l'ouverture de la session du site et avant le routeur et toute sortie HTML**, activer l'administration. Le callback est le contrôle d'accès du site hôte ; il doit exiger un utilisateur administrateur authentifié et refuser tout autre visiteur :
-
-```php
-(require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php')
-    ->servirAdministration('/admin/ephemeride', static function (): bool {
-        // Contrôle du site hôte : session + rôle administrateur.
-        // Peut aussi rediriger vers la connexion ou stopper l'accès.
-        return votreUtilisateurEstAdmin();
-    });
-```
-
-L'appel n'agit que pour `/admin/ephemeride` (GET et POST) ; les autres requêtes continuent vers le routeur du site. Le contrôle d'accès doit être effectué **avant** de retourner `true` : si le callback retourne `false`, l'accès est refusé (HTTP 403). Il n'y a ni contrôleur ni route GET/POST à créer dans le site hôte.
+Variante manuelle toujours fonctionnelle : charger `camidev-ephemeride/bootstrap.php` puis appeler `servirAdministration('/admin/ephemeride', $callback)` — `integration.php` encapsule exactement cela.
 
 `votreUtilisateurEstAdmin()` n'est pas une fonction du plugin : c'est un marqueur pour **votre** contrôle. Deux exemples à adapter à l'authentification du site hôte :
 
@@ -147,24 +143,18 @@ if (empty($_SESSION['admin'])) {
 return true;
 ```
 
-Dans le gabarit, charger une instance pour le rendu à l'aide de cette constante. L'appel admin du bootstrap n'affiche pas le widget ; `bootstrap.php` peut être requis à nouveau (ses classes sont chargées avec `require_once`) :
-
-```php
-<?php $ephemeride = require SITE_PLUGINS_DIR . '/camidev-ephemeride/bootstrap.php'; ?>
-```
-
-Placer ensuite dans les zones du gabarit du site (celles qui existent) :
+Dans les gabarits du site, l'instance partagée est fournie par `camidev_ephemeride()` — définie par `integration.php`, sans nouveau `require`. L'appel tolérant du BLOC 3 de l'extrait évite toute erreur fatale si le bloc bootstrap venait à être écrasé par une mise à jour du site (le widget disparaît alors silencieusement) :
 
 ```php
 <!-- dans l'en-tête du site -->
-<?= $ephemeride->afficherPour('header') ?>
+<?= function_exists('camidev_ephemeride') ? camidev_ephemeride()->afficherPour('header') : '' ?>
 <!-- dans la barre latérale, si elle existe -->
-<?= $ephemeride->afficherPour('sidebar') ?>
+<?= function_exists('camidev_ephemeride') ? camidev_ephemeride()->afficherPour('sidebar') : '' ?>
 <!-- dans le pied de page -->
-<?= $ephemeride->afficherPour('footer') ?>
+<?= function_exists('camidev_ephemeride') ? camidev_ephemeride()->afficherPour('footer') : '' ?>
 ```
 
-Un seul de ces appels renvoie du HTML : celui correspondant à `position` dans l'administration. **Par défaut : `header`** (également dans l'aperçu livré `camidev-ephemeride/public/index.php`). Pour un placement entièrement manuel sans choix de position, utiliser `$ephemeride->afficher()`. L'affichage `header` se resserre sur mobile (écrans de 640 px ou moins) ; les informations restent visibles et les autres positions ne changent pas. Ces méthodes retournent une chaîne : `<?= ... ?>` l'affiche (ou utiliser `echo` dans un bloc PHP) ; un appel sans affichage laisse la zone vide. Un site hôte doit appeler explicitement la méthode dans son gabarit : aucun plugin PHP ne peut s'insérer automatiquement dans un site inconnu sans point d'intégration.
+Un seul de ces appels renvoie du HTML : celui correspondant à `position` dans l'administration. **Par défaut : `header`** (également dans l'aperçu livré `camidev-ephemeride/public/index.php`). Pour un placement entièrement manuel sans choix de position, utiliser `camidev_ephemeride()->afficher()`. L'affichage `header` se resserre sur mobile (écrans de 640 px ou moins) ; les informations restent visibles et les autres positions ne changent pas. Ces méthodes retournent une chaîne : `<?= ... ?>` l'affiche (ou utiliser `echo` dans un bloc PHP) ; un appel sans affichage laisse la zone vide. Un site hôte doit appeler explicitement la méthode dans son gabarit : aucun plugin PHP ne peut s'insérer automatiquement dans un site inconnu sans point d'intégration.
 
 La sortie affiche date française, saint, fête fixe ou mobile si présente et couleur calculée (priorité : couleur éditoriale > fête mobile > martyr > couleur du temps). Le commentaire est échappé comme texte ; le balisage CSS est préfixé `camidev-ephem-`. L'API métier est disponible dans `CamiDev\Ephemeride\Ephemeride` (`duJour`, `mois`, `tous`, `updateJour`, `updateMois`, `saintDuJour`) et `CamiDev\Ephemeride\Liturgie` (`couleurDuJour`, `couleurTemps`, `feteDuJour`).
 
@@ -173,8 +163,16 @@ Le calcul liturgique est autonome et n'attend pas que l'administrateur saisisse 
 Pour afficher une date précise (test ou prévisualisation) :
 
 ```php
-echo $ephemeride->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris')));
+echo camidev_ephemeride()->afficher(new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris')));
 ```
+
+### Réintégration après mise à jour du site hôte
+
+Si une mise à jour du site écrase son `bootstrap.php` ou ses gabarits, les fragments d'intégration disparaissent avec eux — les fichiers du plugin, eux, restent intacts (`data/jours.json` et `data/parametres.json` compris : ils vivent dans `camidev-ephemeride/`, hors des dossiers du site). Signes : le widget n'apparaît plus — sans erreur, grâce aux appels tolérants — et `/admin/ephemeride` répond 404. Pour rétablir le service :
+
+1. Re-copier le BLOC 1 de `camidev-ephemeride/integration-extrait.php` à la fin du nouveau `site/bootstrap.php` (après la session, avant le routeur).
+2. Re-copier le `<link>` CSS (BLOC 2) et les appels `afficherPour` (BLOC 3) dans les gabarits concernés, s'ils ont aussi été remplacés.
+3. Ouvrir `/admin/ephemeride` : le panneau « Intégration » en bas de page confirme l'état du plugin (PHP, extensions, `data/` inscriptible, calendrier chargé).
 
 ## Administration
 

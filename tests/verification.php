@@ -38,6 +38,21 @@ $p->servirAdministration('/admin/ephemeride', static function () use (&$autorisa
 verifier(!$autorisationAppelee, 'Le contrôle admin ne doit pas être appelé hors de la route.');
 if ($ancienneUri === null) unset($_SERVER['REQUEST_URI']);
 else $_SERVER['REQUEST_URI'] = $ancienneUri;
+
+$instanceIntegree = require $racine . '/integration.php';
+verifier($instanceIntegree instanceof Plugin, 'integration.php doit retourner une instance Plugin.');
+verifier(camidev_ephemeride() === $instanceIntegree, 'camidev_ephemeride() doit retourner l’instance partagée.');
+verifier(defined('SITE_PLUGINS_DIR'), 'integration.php doit définir SITE_PLUGINS_DIR.');
+$ancienneUri = $_SERVER['REQUEST_URI'] ?? null;
+$_SERVER['REQUEST_URI'] = '/autre-page';
+$autorisationAppelee = false;
+camidev_ephemeride_integrer(static function () use (&$autorisationAppelee): bool {
+    $autorisationAppelee = true;
+    return true;
+});
+verifier(!$autorisationAppelee, 'camidev_ephemeride_integrer ne doit pas appeler le contrôle hors de la route.');
+if ($ancienneUri === null) unset($_SERVER['REQUEST_URI']);
+else $_SERVER['REQUEST_URI'] = $ancienneUri;
 $noel = new DateTimeImmutable('2026-12-25', new DateTimeZone('Europe/Paris'));
 $html = $p->afficher($noel);
 verifier(str_contains($html, 'Noël'), 'Fête fixe manquante.');
